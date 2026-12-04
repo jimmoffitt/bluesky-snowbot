@@ -1,5 +1,6 @@
 """
-Post the resorts with significant snow in the forecast to @snowbot.bsky.social.
+Post the resorts with significant snow in the forecast to @snowbot.bsky.social,
+as a thread when the list is long.
 
 Usage:
     python scripts/post_forecast_summary.py --dry-run          # print, don't post
@@ -26,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from snowbot.config.settings import Settings
 from snowbot.snow.forecast_summary import (
-    DEFAULT_DAYS, DEFAULT_MIN_IN, build_forecast_post, load_cached_forecasts, pick_resorts,
+    DEFAULT_DAYS, DEFAULT_MIN_IN, build_forecast_posts, load_cached_forecasts, pick_resorts,
 )
 from snowbot.storage.db import Database
 
@@ -48,22 +49,26 @@ def main() -> int:
     picked = pick_resorts(forecasts, today, days=args.days, min_in=args.min_inches)
     print(f"{stamp} {len(forecasts)} resorts cached, {len(picked)} at {args.min_inches:.0f}\"+ "
           f"over {args.days} days")
-    text = build_forecast_post(picked, today, days=args.days, min_in=args.min_inches)
-    if text is None:
+    posts = build_forecast_posts(picked, today, days=args.days, min_in=args.min_inches)
+    if not posts:
         print(f"{stamp} Nothing over the threshold — nothing posted.")
         return 0
 
-    print(f"{len(text)} chars:\n{text}")
+    for i, text in enumerate(posts, 1):
+        print(f"--- post {i}/{len(posts)}, {len(text)} chars\n{text}")
     if args.dry_run:
         print("[dry-run] Not posted.")
         return 0
 
-    from atproto import Client
+    from snowbot.channels.notify.base import NotificationPayload
+    from snowbot.channels.notify.bluesky_post import BlueskyPostNotifyChannel
 
-    client = Client()
-    client.login(settings.bluesky_handle, settings.bluesky_app_password)
-    ref = client.send_post(text=text)
-    print(f"{stamp} Posted: {ref.uri}")
+    channel = BlueskyPostNotifyChannel(settings.bluesky_handle, settings.bluesky_app_password)
+    result = channel.send(NotificationPayload(request_db_id=None, post_thread=posts))
+    if not result.success:
+        print(f"{stamp} Posting failed: {result.error}")
+        return 1
+    print(f"{stamp} Posted {len(posts)} post(s): {result.post_uri}")
     return 0
 
 

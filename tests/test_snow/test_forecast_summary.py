@@ -3,7 +3,7 @@
 from datetime import date
 
 from snowbot.snow.forecast_summary import (
-    ResortForecast, build_forecast_post, load_cached_forecasts, pick_resorts, short_name,
+    MAX_POSTS, ResortForecast, build_forecast_posts, load_cached_forecasts, pick_resorts, short_name,
     total_snow_in,
 )
 from snowbot.snow.resolver import _RESORTS, _entry_to_location
@@ -39,30 +39,46 @@ def test_short_names():
     assert short_name("Mt. Bachelor") == "Mt. Bachelor"
 
 
-def test_post():
-    text = build_forecast_post([ResortForecast("Snowbird", "UT", 15.7),
-                                ResortForecast("Jackson Hole Mountain Resort", "WY", 9.2)], TODAY)
-    assert text == (
+def test_short_list_is_one_post():
+    posts = build_forecast_posts([ResortForecast("Snowbird", "UT", 15.7),
+                                  ResortForecast("Jackson Hole Mountain Resort", "WY", 9.2)], TODAY)
+    assert posts == [(
         "❄️ Snow on the way\n"
         "Fri Dec 4 – Sun Dec 6, model forecast\n"
         "\n"
         'Snowbird, UT: 16"\n'
         'Jackson Hole, WY: 9"\n'
         "\n"
-        "DM me a resort for its 7-day forecast.")
+        "DM me a resort for its 7-day forecast.")]
 
 
 def test_nothing_over_threshold_no_post():
-    assert build_forecast_post([], TODAY) is None
+    assert build_forecast_posts([], TODAY) == []
 
 
-def test_long_list_fits_with_more_line():
-    picked = [ResortForecast(f"Resort Number {i}", "CO", 30 - i) for i in range(25)]
-    text = build_forecast_post(picked, TODAY)
-    assert len(text) <= 300
-    assert 'more over 6"' in text
-    shown = sum(1 for l in text.split("\n") if l.startswith("Resort Number"))
-    assert f'+{25 - shown} more over 6"' in text
+def _names(posts):
+    return [l for p in posts for l in p.split("\n") if l.startswith("Resort Number")]
+
+
+def test_long_list_becomes_a_thread_with_every_resort():
+    picked = [ResortForecast(f"Resort Number {i}", "CO", 40 - i) for i in range(30)]
+    posts = build_forecast_posts(picked, TODAY)
+    assert len(posts) > 1
+    assert all(len(p) <= 300 for p in posts)
+    assert _names(posts) == [f'Resort Number {i}, CO: {40 - i}"' for i in range(30)]
+    assert posts[1].startswith("❄️ Snow on the way, continued (2)\n\n")
+    assert posts[-1].endswith("DM me a resort for its 7-day forecast.")
+    assert not any("DM me" in p for p in posts[:-1])
+    assert not any("more over" in p for p in posts)
+
+
+def test_every_resort_at_once_is_capped():
+    picked = [ResortForecast(f"Resort Number {i}", "CO", 200 - i) for i in range(110)]
+    posts = build_forecast_posts(picked, TODAY)
+    assert len(posts) == MAX_POSTS
+    assert all(len(p) <= 300 for p in posts)
+    shown = len(_names(posts))
+    assert posts[-1].endswith(f'+{110 - shown} more over 6"\n\nDM me a resort for its 7-day forecast.')
 
 
 def test_load_cached_forecasts(db):

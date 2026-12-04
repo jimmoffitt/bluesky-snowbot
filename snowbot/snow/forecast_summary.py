@@ -3,8 +3,8 @@ Forecast post: the resorts with significant snow in the next few days.
 
 Reads the 7-day forecasts the bot's hourly refresh caches for every resort in
 the table (Open-Meteo model forecasts), adds up the next few days' snowfall,
-and lists the resorts over a threshold, biggest first, in one ≤300-character
-post. Run once a morning by scripts/post_forecast_summary.py.
+and lists the resorts over a threshold, biggest first, in a thread of
+≤300-character posts. Run once a morning by scripts/post_forecast_summary.py.
 """
 
 from __future__ import annotations
@@ -53,28 +53,53 @@ def pick_resorts(forecasts: list[tuple[str, str, list[dict]]], today: date,
     return sorted(out, key=lambda r: -r.total_in)
 
 
-def build_forecast_post(picked: list[ResortForecast], today: date,
-                        days: int = DEFAULT_DAYS, min_in: float = DEFAULT_MIN_IN) -> Optional[str]:
-    """The post text, or None when no resort is over the threshold."""
+MAX_POSTS = 6     # a thread longer than this ends with "+N more"
+
+
+def build_forecast_posts(picked: list[ResortForecast], today: date,
+                         days: int = DEFAULT_DAYS, min_in: float = DEFAULT_MIN_IN,
+                         max_posts: int = MAX_POSTS) -> list[str]:
+    """
+    The post thread: every resort over the threshold, biggest first, split
+    across as many ≤300-character posts as it takes (up to max_posts; past
+    that the last post ends with "+N more"). Empty when no resort qualifies.
+    """
     if not picked:
-        return None
+        return []
     first, last = today + timedelta(days=1), today + timedelta(days=days)
-    head = [
-        "❄️ Snow on the way",
-        f"{first:%a %b} {first.day} – {last:%a %b} {last.day}, model forecast",
-        "",
-    ]
+    span = f"{first:%a %b} {first.day} – {last:%a %b} {last.day}"
+    head = ["❄️ Snow on the way", f"{span}, model forecast", ""]
     foot = ["", "DM me a resort for its 7-day forecast."]
-    lines: list[str] = []
-    for i, r in enumerate(picked):
-        line = f'{short_name(r.name)}, {r.state}: {r.total_in:.0f}"'
-        rest = len(picked) - i - 1
-        more = [f'+{rest} more over {min_in:.0f}"'] if rest else []
-        if len("\n".join(head + lines + [line] + more + foot)) > BLUESKY_LIMIT:
-            lines.append(f'+{len(picked) - i} more over {min_in:.0f}"')
+    lines = [f'{short_name(r.name)}, {r.state}: {r.total_in:.0f}"' for r in picked]
+
+    def fits(post_lines):
+        return len("\n".join(post_lines)) <= BLUESKY_LIMIT
+
+    more_room = [f'+{len(lines)} more over {min_in:.0f}"']   # widest "+N more" line
+    posts: list[list[str]] = []
+    i = 0
+    while i < len(lines):
+        n = len(posts) + 1
+        last_allowed = n == max_posts
+        cur = list(head) if n == 1 else [f"❄️ Snow on the way, continued ({n})", ""]
+        # The last allowed post keeps room for "+N more" and the footer
+        reserve = more_room + foot if last_allowed else []
+        start_i = i
+        while i < len(lines) and fits(cur + [lines[i]] + (reserve if i < len(lines) - 1 else [])):
+            cur.append(lines[i])
+            i += 1
+        if i == start_i:                       # can't happen with real resort names
             break
-        lines.append(line)
-    return "\n".join(head + lines + foot)
+        posts.append(cur)
+        if last_allowed and i < len(lines):
+            cur.append(f'+{len(lines) - i} more over {min_in:.0f}"')
+            break
+    # The footer goes on the last post, or a post of its own if it won't fit
+    if fits(posts[-1] + foot):
+        posts[-1] += foot
+    else:
+        posts.append(foot[1:])
+    return ["\n".join(p) for p in posts]
 
 
 def load_cached_forecasts(db, max_age_hours: float = 6) -> list[tuple[str, str, list[dict]]]:
