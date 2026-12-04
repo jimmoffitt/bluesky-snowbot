@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import logging
+from dataclasses import asdict
 from datetime import datetime
 from typing import Optional
 
@@ -30,10 +31,11 @@ import requests
 
 from snowbot.snow.client import SnowClient
 from snowbot.snow.models import (
-    ConditionsReport, DailyForecast, ResortLocation, SnowDepthReport, SnowReport,
-    SnotelReading, wmo_description,
+    ConditionsReport, DailyForecast, ResortLocation, ResortReported, SnowDepthReport,
+    SnowReport, SnotelReading, wmo_description,
 )
 from snowbot.snow.resolver import SnowResolver
+from snowbot.snow.resort_feed_client import ResortFeedClient, has_feed
 from snowbot.snow.snocountry_client import SnoCountryClient
 from snowbot.snow.snocountry_mock import MockSnoCountryClient
 from snowbot.snow.snotel_client import SnotelClient
@@ -59,6 +61,7 @@ class SnowService:
         self._resolver   = SnowResolver()
         self._openmeteo  = SnowClient()
         self._snotel     = SnotelClient()
+        self._resort_feed = ResortFeedClient()
 
         if snocountry_mock:
             logger.info("[service] SnoCountry mock mode enabled")
@@ -192,8 +195,16 @@ class SnowService:
             else:
                 logger.warning("[service] SNOTEL returned no data for %s", location.name)
 
+        # The resort's own daily report, for the few resorts that publish a feed
+        resort = None
+        if has_feed(location.name, location.state):
+            logger.info("[service] Fetching resort feed for %s", location.name)
+            resort = self._resort_feed.fetch(location.name, location.state)
+
         forecast = _parse_daily_forecast(raw)
         sources = []
+        if resort:
+            sources.append("Resort")
         if operations:
             sources.append("SnoCountry")
         if snotel:
@@ -206,6 +217,7 @@ class SnowService:
             conditions=conditions,
             operations=operations,
             snotel=snotel,
+            resort=resort,
             forecast=forecast,
             data_source=data_source,
         )
@@ -335,6 +347,8 @@ def _serialize_report(report: SnowReport) -> dict:
             "snow_depth_cm": report.snotel.snow_depth_cm,
             "swe_cm":        report.snotel.swe_cm,
         } if report.snotel else None,
+        # Resort's own daily report (None when the resort has no feed)
+        "resort": asdict(report.resort) if report.resort else None,
         # SnoCountry operations (None when not available)
         "operations": {
             "operating_status":      ops.operating_status,
@@ -403,6 +417,9 @@ def _deserialize_report(data: dict, location: ResortLocation) -> SnowReport:
     snotel_data = data.get("snotel")
     snotel = SnotelReading(**snotel_data) if snotel_data else None
 
+    resort_data = data.get("resort")
+    resort = ResortReported(**resort_data) if resort_data else None
+
     forecast = [DailyForecast(**d) for d in data.get("forecast", [])]
 
     fetched_at = datetime.fromisoformat(data["fetched_at"]) if "fetched_at" in data else datetime.utcnow()
@@ -412,6 +429,7 @@ def _deserialize_report(data: dict, location: ResortLocation) -> SnowReport:
         conditions=conditions,
         operations=operations,
         snotel=snotel,
+        resort=resort,
         forecast=forecast,
         fetched_at=fetched_at,
         data_source=data.get("data_source", "Open-Meteo"),

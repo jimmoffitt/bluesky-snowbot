@@ -34,6 +34,9 @@ class SnowFormatter:
             posts = [self._post1_snocountry(report), self._post2_snocountry(report)]
         else:
             posts = [self._post1_openmeteo(report), self._post2_conditions(report)]
+        if report.resort:
+            # The resort's own numbers go right after the measured/modeled snow
+            posts.insert(1, self._post_resort_reported(report))
         if report.forecast:
             posts.append(self._post3_forecast(report))
         return posts
@@ -142,6 +145,28 @@ class SnowFormatter:
 
         text = lift_str + trail_str + surface_str + weather_line
         return _truncate(text.lstrip("\n"))
+
+    # ------------------------------------------------------------------
+    # Resort's own daily report (a few resorts publish a feed)
+    # ------------------------------------------------------------------
+
+    def _post_resort_reported(self, report: SnowReport) -> str:
+        """The resort's own snow report: base depth and new-snow totals, in inches."""
+        from datetime import datetime
+        rr = report.resort
+        published = datetime.fromisoformat(rr.published)
+        when = f"{published:%a %b} {published.day}, {published:%I:%M %p}".replace(" 0", " ")
+        lines = [
+            "🏔️ Resort's own report",
+            f"   {when}",
+            "",
+            f'   Base depth:  {rr.base_in:.0f}"',
+        ]
+        for label, value in (("New (24h):", rr.new_24h_in), ("New (72h):", rr.new_72h_in),
+                             ("Last 7 days:", rr.new_7d_in), ("Season:", rr.season_in)):
+            if value is not None:
+                lines.append(f'   {label:<12} {value:.0f}"')
+        return _truncate("\n".join(lines))
 
     # ------------------------------------------------------------------
     # 7-day forecast post (always shown when data is available)

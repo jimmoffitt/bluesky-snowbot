@@ -142,6 +142,21 @@ class SnotelReading:
 
 
 @dataclass
+class ResortReported:
+    """
+    The resort's own daily snow report, from a feed it publishes (see
+    resort_feed_client). Values in inches, as the resort reports them.
+    """
+    published: str                        # resort-local ISO time, e.g. "2026-12-03T06:00"
+    base_in: float
+    new_24h_in: Optional[float] = None
+    new_48h_in: Optional[float] = None
+    new_72h_in: Optional[float] = None
+    new_7d_in: Optional[float] = None
+    season_in: Optional[float] = None
+
+
+@dataclass
 class SnowReport:
     """
     Complete snow conditions report for a single resort.
@@ -159,6 +174,7 @@ class SnowReport:
     conditions: ConditionsReport       # Open-Meteo (temp, wind, sky)
     operations: Optional[ResortOperations] = None   # SnoCountry (resort-reported)
     snotel: Optional[SnotelReading] = None          # NRCS AWDB (observed snow depth/SWE)
+    resort: Optional[ResortReported] = None         # resort's own daily report (a few resorts)
 
     # Set when live data couldn't be fetched and a recent cached report was used
     stale_fetched_at: Optional[str] = None                     # ISO UTC time of the cached fetch
