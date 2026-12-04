@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from snowbot.config.settings import Settings
-from snowbot.snow.morning_summary import build_summary, fetch_all
+from snowbot.snow.morning_summary import build_summary, fetch_all, post_length
 
 
 def main() -> int:
@@ -39,7 +39,7 @@ def main() -> int:
         print(f"{stamp} No recent resort reports — nothing posted.")
         return 0
 
-    print(f"{stamp} {len(text)} chars:\n{text}")
+    print(f"{stamp} {post_length(text)} chars:\n{text}")
     if args.dry_run:
         print("[dry-run] Not posted.")
         return 0

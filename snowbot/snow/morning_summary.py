@@ -25,8 +25,17 @@ SHORT_NAMES = {
 }
 
 
+def post_length(text: str) -> int:
+    """
+    Length as Bluesky counts it (graphemes), close enough for this post: an
+    emoji's variation selector (the U+FE0F in 🏔️) isn't a character of its own.
+    """
+    return len(text) - text.count("\ufe0f")
+
+
 def _resort_lines(name: str, rr: Optional[ResortReported], lt: Optional[LiftTrailStatus],
-                  today: date) -> list[str]:
+                  today: date, compact: bool = False) -> list[str]:
+    """Snow line, then an indented lift/trail line. compact = shorter wording, same facts."""
     if rr is None and lt is None:
         return []
     if rr is not None:
@@ -34,17 +43,23 @@ def _resort_lines(name: str, rr: Optional[ResortReported], lt: Optional[LiftTrai
         line = f'{name}: {new}{rr.base_in:.0f}" base'
         published = datetime.fromisoformat(rr.published).date()
         if published != today:
-            line += " (yesterday)" if (today - published).days == 1 else f" ({published:%b} {published.day})"
+            if (today - published).days == 1:
+                line += f" ({published:%a})" if compact else " (yesterday)"
+            else:
+                line += f" ({published:%b} {published.day})"
     else:
         line = f"{name}:"
     lines = [line]
     if lt is not None:
         if lt.lifts_today == 0 and lt.trails_today == 0:
-            lines.append("  no lifts running today")
+            lines.append("  no lifts today" if compact else "  no lifts running today")
         else:
             lines.append(f"  {lt.lifts_today}/{lt.lifts_total} lifts · "
                          f"{lt.trails_today}/{lt.trails_total} trails")
     return lines
+
+
+FOOTER = "From the resorts' own reports."
 
 
 def build_summary(reports: dict[tuple[str, str], tuple[Optional[ResortReported], Optional[LiftTrailStatus]]],
@@ -52,28 +67,38 @@ def build_summary(reports: dict[tuple[str, str], tuple[Optional[ResortReported],
     """
     The post text, or None when no resort has a report from the last few days
     (off-season, or every feed down): nothing worth posting.
+
+    Busy days (big numbers, stale reports) can run past 300 characters. The post
+    then gives up the least important parts first, stopping as soon as it fits:
+    the footer, then wordier phrasing ("(yesterday)" → "(Thu)", "no lifts
+    running today" → "no lifts today"), then lift/trail lines from the bottom
+    resort up. Every resort's snow line stays.
     """
     if not any(rr for rr, _ in reports.values()):
         return None
-    body: list[str] = []
-    for key, name in SHORT_NAMES.items():
-        rr, lt = reports.get(key, (None, None))
-        lines = _resort_lines(name, rr, lt, today)
-        if lines:
+    header = f"🏔️ Resort snow reports, {today:%a %b} {today.day}"
+    present = [(name, *reports[key]) for key, name in SHORT_NAMES.items()
+               if key in reports and any(reports[key])]
+
+    def compose(footer: bool, compact: bool, lifts_kept: int) -> str:
+        body: list[str] = []
+        for i, (name, rr, lt) in enumerate(present):
+            lines = _resort_lines(name, rr, lt if i < lifts_kept else None, today, compact)
             body += lines
-    text = "\n".join([
-        f"🏔️ Resort snow reports, {today:%a %b} {today.day}",
-        "",
-        *body,
-        "",
-        "From the resorts' own reports.",
-    ])
-    if len(text) > BLUESKY_LIMIT:
-        # Drop the footer, then lift lines, before ever cutting text mid-line
-        text = text.rsplit("\n\n", 1)[0]
-        if len(text) > BLUESKY_LIMIT:
-            text = "\n".join(l for l in text.split("\n") if not l.startswith("  "))
-    return text[:BLUESKY_LIMIT]
+        return "\n".join([header, "", *body] + (["", FOOTER] if footer else []))
+
+    n = len(present)
+    attempts = [(True, False, n), (False, False, n), (False, True, n)]
+    attempts += [(False, True, kept) for kept in range(n - 1, -1, -1)]
+    for footer, compact, kept in attempts:
+        text = compose(footer, compact, kept)
+        if post_length(text) <= BLUESKY_LIMIT:
+            return text
+    # Still too long (shouldn't happen with four resorts): cut at a line break
+    lines = text.split("\n")
+    while len(lines) > 1 and post_length("\n".join(lines)) > BLUESKY_LIMIT:
+        lines.pop()
+    return "\n".join(lines)
 
 
 def fetch_all(client: Optional[ResortFeedClient] = None):

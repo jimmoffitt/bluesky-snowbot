@@ -3,7 +3,7 @@
 from datetime import date
 
 from snowbot.snow.models import ResortReported
-from snowbot.snow.morning_summary import build_summary
+from snowbot.snow.morning_summary import build_summary, post_length
 from snowbot.snow.resort_feed_client import LiftTrailStatus, parse_lift_trail
 
 TODAY = date(2026, 12, 3)
@@ -54,10 +54,47 @@ def test_nothing_to_post_without_snow_reports():
     assert build_summary({}, today=TODAY) is None
 
 
+FOUR = [("Copper Mountain", "CO"), ("Eldora", "CO"), ("Snowbird", "UT"), ("Mt. Bachelor", "OR")]
+
+
+def _busy(stale=0, base=60, trails=(120, 157)):
+    """Four resorts, all running; the last `stale` resorts' reports are from yesterday."""
+    return {k: (_rr(base, 10, day="2026-12-02" if i >= 4 - stale else "2026-12-03"),
+                LiftTrailStatus(12, 14, *trails))
+            for i, k in enumerate(FOUR)}
+
+
+def test_post_length_counts_emoji_as_one():
+    assert post_length("🏔️") == 1
+    assert post_length("❄️ a") == 3
+
+
+def test_busy_day_drops_footer_first():
+    text = build_summary(_busy(), today=TODAY)
+    assert post_length(text) <= 300
+    assert "From the resorts' own reports." not in text
+    assert text.count("lifts ·") == 4 and "(yesterday)" not in text
+
+
+def test_stale_reports_get_short_day_names_before_losing_lifts():
+    text = build_summary(_busy(stale=2, base=100), today=TODAY)
+    assert post_length(text) <= 300
+    assert text.count("(Wed)") == 2 and "(yesterday)" not in text
+    assert text.count("lifts ·") == 4
+
+
+def test_lift_lines_go_from_the_bottom_up():
+    text = build_summary(_busy(stale=4, base=100, trails=(120, 1570)), today=TODAY)
+    assert post_length(text) <= 300
+    assert text.count("base") == 4                  # every snow line stays
+    lift_lines = [l for l in text.split("\n") if "lifts ·" in l]
+    assert 0 < len(lift_lines) < 4
+    assert text.index("Copper") < text.index(lift_lines[0]) < text.index("Eldora")
+
+
 def test_summary_stays_under_limit():
     big = LiftTrailStatus(888, 999, 888, 999)
-    reports = {k: (_rr(888, 888), big) for k in
-               [("Copper Mountain", "CO"), ("Eldora", "CO"), ("Snowbird", "UT"), ("Mt. Bachelor", "OR")]}
+    reports = {k: (_rr(888, 888), big) for k in FOUR}
     text = build_summary(reports, today=TODAY)
-    assert len(text) <= 300
+    assert post_length(text) <= 300
     assert text.count('base') == 4      # every resort's snow line survives
