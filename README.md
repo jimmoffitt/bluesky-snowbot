@@ -36,6 +36,8 @@ An experimental Bluesky bot that answers "how's the snow?" for 110 ski resorts a
 
 Post `@snowbot.bsky.social Mammoth` and the bot replies under your post with a one-line snapshot (new snow, base, temperature) and an invitation to DM for the full report, forecast, and trail map. Public replies only happen for the resorts in its list; anything else after a mention is treated as chatter and ignored. If snow data is unavailable, it stays quiet in public rather than posting an error.
 
+Every morning at 8:15 Mountain time the bot posts a summary of the resorts that publish their own numbers (Copper, Eldora, Snowbird, Mt. Bachelor): new snow and base depth from each resort's morning report, and lifts and trails open or scheduled to open that day. It's posted by `scripts/post_resort_summary.py` from cron (`--dry-run` prints it instead), and skips the day when no resort has a recent report. The lift and trail counts come from the JSON behind each resort's own lift & trail page, which isn't an official feed, so a resort's line drops them if that changes.
+
 ### What's public and what's private
 
 | Trigger | Where the reply goes |
@@ -54,6 +56,7 @@ Each user gets their own photo order: you'll see every photo once before any rep
 |---|---|---|
 | [Open-Meteo](https://open-meteo.com/) | Current temperature, wind, skies, and visibility; snowfall over the past 24, 48, and 72 hours; modeled snow depth; 7-day forecast | Every resort |
 | [USDA NRCS SNOTEL](https://www.nrcs.usda.gov/wps/portal/wcc/home/) (via the AWDB REST API) | Measured snow depth and snow water equivalent from the nearest automated snow station | Western US resorts with a station nearby |
+| Resorts' own feeds (Powdr's "agent-friendly" snow reports) | The resort's daily snow report: base depth and new snow over 24h, 72h, 7 days, and the season | Copper Mountain, Eldora, Snowbird, Mt. Bachelor |
 
 Resort lists mark the data quality for each resort:
 
@@ -81,7 +84,7 @@ There are two kinds of snow numbers in a report, and they come from very differe
 - **New snow (24/48/72h)** adds up the model's hourly snowfall. "Past" values come from the model's most recent runs (archived forecasts), not from observations.
 - **Temperature and wind** are adjusted to the resort's location with a 90 m terrain map, so they are more trustworthy than modeled depth.
 
-In short: treat `○` depth as a rough indicator of whether there's snow, and new-snow totals as the model's best guess. For the base depth a resort actually reports, check its own snow report: every DM report ends with a link to it.
+In short: treat `○` depth as a rough indicator of whether there's snow, and new-snow totals as the model's best guess. For the base depth a resort actually reports, check its own snow report: every DM report ends with a link to it. Four resorts (Copper Mountain, Eldora, Snowbird, Mt. Bachelor) publish their daily report as a plain-text feed, so for them the bot shows the resort's own numbers in the report ("🏔️ Resort's own report"), with the time the resort published them.
 
 The resort table (names, aliases, coordinates, elevation, nearest SNOTEL station) is hand-curated in `snowbot/snow/resolver.py`. A name not in the table falls back to geocoding through OpenStreetMap Nominatim, so the bot can still answer for a smaller hill. A background job refreshes every resort in the list once an hour (a few batched Open-Meteo requests), so most replies come straight from the cache instead of waiting on a live call. Other places are looked up live and cached for 30 minutes.
 
