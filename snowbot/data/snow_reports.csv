@@ -1,0 +1,114 @@
+# Snow report links per resort (display;state;snow_report_url)
+# snow_report_url is the resort's own snow/conditions page; DM reports end with it.
+# When blank (no page found, or the site blocks checks) the bot links the resort's website from trail_maps.csv.
+# Found Dec 2026 and checked to load in a browser (Vail Resorts, NZSki and Killington sites block scripts).
+Vail;CO;https://www.vail.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Breckenridge;CO;https://www.breckenridge.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Aspen Mountain;CO;https://www.aspensnowmass.com/four-mountains/snow-report
+Snowmass;CO;https://www.aspensnowmass.com/four-mountains/snow-report
+Beaver Creek;CO;https://www.beavercreek.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Telluride;CO;https://tellurideskiresort.com/snow-report/
+Steamboat Springs;CO;https://www.steamboat.com/the-mountain/mountain-report
+Copper Mountain;CO;https://www.coppercolorado.com/the-mountain/conditions-weather/snow-report/
+Arapahoe Basin;CO;https://www.arapahoebasin.com/snow-report/
+Keystone;CO;https://www.keystoneresort.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Crested Butte;CO;https://www.skicb.com/the-mountain/mountain-conditions/weather-report.aspx
+Eldora;CO;https://www.eldora.com/the-mountain/current-conditions/snow-report-weather/
+Loveland;CO;https://skiloveland.com/snow-report/
+Winter Park;CO;https://www.winterparkresort.com/the-mountain/mountain-report
+Wolf Creek;CO;https://wolfcreekski.com/wcs-snow-report/
+Park City Mountain;UT;https://www.parkcitymountain.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Snowbird;UT;https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/
+Alta;UT;https://www.alta.com/weather
+Deer Valley;UT;https://www.deervalley.com/explore-the-mountain/mountain-report
+Canyons Village;UT;https://www.parkcitymountain.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Solitude Mountain;UT;https://www.solitudemountain.com/mountain-and-village/conditions-and-maps
+Mammoth Mountain;CA;https://www.mammothmountain.com/on-the-mountain/mountain-report
+Palisades Tahoe;CA;https://www.palisadestahoe.com/mountain-information/mountain-report
+Northstar California;CA;https://www.northstarcalifornia.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Heavenly Mountain;CA;https://www.skiheavenly.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Kirkwood;CA;https://www.kirkwood.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Jackson Hole Mountain Resort;WY;https://www.jacksonhole.com/mountain-report
+Big Sky Resort;MT;https://www.bigskyresort.com/current-conditions
+Sun Valley;ID;https://www.sunvalley.com/the-mountain/mountain-report
+Taos Ski Valley;NM;https://www.skitaos.com/weather
+Stowe Mountain Resort;VT;https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Killington Resort;VT;
+Sugarbush Resort;VT;https://www.sugarbush.com/mountain/conditions
+Afton Alps;MN;https://www.aftonalps.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Lutsen Mountains;MN;https://www.lutsen.com/mountain-info/mountain-report
+Spirit Mountain;MN;https://spiritmt.com/winter/snow-report/
+Buck Hill;MN;
+Giants Ridge;MN;https://www.giantsridge.com/mountain-report/
+Wild Mountain;MN;https://wildmountain.com/mountain-info/snow-report
+Hyland Hills;MN;
+Granite Peak;WI;https://www.skigranitepeak.com/mountain-info/mountain-report
+Cascade Mountain;WI;https://www.cascademountain.com/snow-report/
+Wilmot Mountain;WI;https://www.wilmotmountain.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Mt. La Crosse;WI;https://mtlacrosse.com/trail-map-conditions/
+Devil's Head;WI;https://www.devilsheadresort.com/ski-resort-mountain-sauk-merrimac-wi-wisconsin/snow-report/
+Whitecap Mountains;WI;https://whitecapresort.com/winter/snow-report
+Trollhaugen;WI;
+Boyne Mountain;MI;https://www.boynemountain.com/mountain-report
+The Highlands;MI;https://www.highlandsharborsprings.com/mountain-report
+Crystal Mountain;MI;https://www.crystalmountain.com/ski/cams-conditions/mountain-report
+Nub's Nob;MI;https://www.nubsnob.com/conditions-tables/
+Mount Bohemia;MI;
+Big Powderhorn;MI;https://bigpowderhorn.net/mountain-report/
+Caberfae Peaks;MI;https://caberfaepeaks.com/snow-report/
+Pine Knob;MI;
+Mt. Bachelor;OR;https://www.mtbachelor.com/the-mountain/mountain-report/
+Crystal Mountain;WA;https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams
+Stevens Pass;WA;https://www.stevenspass.com/the-mountain/mountain-conditions/weather-report.aspx
+Mt. Baker;WA;https://www.mtbaker.us/snow-report/
+Alyeska Resort;AK;https://www.alyeskaresort.com/mountain-report-winter/
+Mt. Rose;NV;https://skirose.com/snow-report/
+Brighton Resort;UT;https://www.brightonresort.com/conditions
+Snowbasin Resort;UT;https://www.snowbasin.com/the-mountain/mountain-report/
+Grand Targhee Resort;WY;https://www.grandtarghee.com/mountain/reports-hours/mountain-report
+Whitefish Mountain Resort;MT;https://skiwhitefish.com/snowreport/
+Sunday River;ME;https://www.sundayriver.com/mountain-report
+Sugarloaf;ME;https://www.sugarloaf.com/mountain-report
+Loon Mountain;NH;https://www.loonmtn.com/mountain-report
+Cannon Mountain;NH;https://www.cannonmt.com/mountain-report
+Jay Peak;VT;https://jaypeakresort.com/skiing-riding/snow-report-maps/snow-report
+Whistler Blackcomb;BC;https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx
+Revelstoke Mountain Resort;BC;https://www.revelstokemountainresort.com/mountain/conditions/snow-report/
+Big White Ski Resort;BC;https://www.bigwhite.com/mountain-conditions
+Sun Peaks Resort;BC;https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report
+Fernie Alpine Resort;BC;https://skifernie.com/conditions/snow-report/
+Kicking Horse Mountain Resort;BC;https://kickinghorseresort.com/conditions/snow-report/
+Red Mountain Resort;BC;https://www.redresort.com/report/
+Panorama Mountain Resort;BC;https://www.panoramaresort.com/panorama-today/daily-snow-report
+Lake Louise Ski Resort;AB;https://www.skilouise.com/snow-conditions/
+Banff Sunshine Village;AB;https://www.skibanff.com/the-mountain/mountain-report/current-conditions
+Marmot Basin;AB;https://www.skimarmot.com/news-snow-report/
+Mont-Tremblant;QC;https://www.tremblant.ca/mountain-village/mountain-report
+Niseko Grand Hirafu;HK;https://www.niseko.ne.jp/en/weather/
+Rusutsu Resort;HK;https://rusutsu.com/snow-and-weather-report/
+Furano Ski Resort;HK;https://furapuri.com/ski/
+Kiroro Mountain Resort;HK;https://www.kiroro.co.jp/dashboard/
+Hakuba Valley (Happo-One);NG;https://www.happo-one.jp/en/gelande/trail-conditions/
+Nozawa Onsen;NG;https://en.nozawaski.com/the-mountain/moutain-info/slopes-lifts/
+Shiga Kogen;NG;https://www.shigakogen-ski.or.jp/lift/index-en.php
+Naeba Ski Resort;NI;
+Chamonix Mont-Blanc;FR;https://en.chamonix.com/infos-live
+Courchevel 1850;FR;https://www.les3vallees.com/en/live/weather/courchevel
+Val d'Isère;FR;https://www.valdisere.com/en/live/
+Méribel;FR;https://www.les3vallees.com/en/live/weather/meribel
+Zermatt;CH;https://www.matterhornparadise.ch/en/information/snow-report
+Verbier;CH;https://verbier4vallees.ch/en/useful-information/live-information-winter
+Davos;CH;https://www.davos.ch/en/discover/mountains-in-davos-klosters/winter-sports-report
+St. Anton am Arlberg;AT;https://www.skiarlberg.at/en/st-anton/live-info
+Ischgl;AT;https://www.ischgl.com/en/winter/snow-report
+Kitzbühel;AT;https://www.kitzski.at/en/current-info/kitzski-snow-report.html
+Lech/Zürs;AT;https://www.lechzuers.com/en/snow-report
+Cortina d'Ampezzo;IT;
+Madonna di Campiglio;IT;https://www.ski.it/en/info-live/snow-report
+Grandvalira (Andorra);AD;https://www.grandvalira.com/en/resort/weather
+Coronet Peak;NZ;https://www.coronetpeak.co.nz/weather-report
+The Remarkables;NZ;https://www.theremarkables.co.nz/weather-report
+Mt. Hutt;NZ;https://www.mthutt.co.nz/weather-report
+Cardrona Alpine Resort;NZ;https://cardrona-treblecone.com/snow-report
+Treble Cone;NZ;https://cardrona-treblecone.com/snow-report
+Ohau Snow Fields;NZ;https://www.ohau.co.nz/snow-report/ohau-snow-report

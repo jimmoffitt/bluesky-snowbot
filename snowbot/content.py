@@ -6,6 +6,7 @@ Data files (in snowbot/data/):
   playlists.csv  — curated Spotify playlists
   photos.csv     — photo filenames + captions
   trail_maps.csv — each resort's official trail-map page (or its website)
+  snow_reports.csv — each resort's own snow-report / conditions page
 
 All loaders return plain lists of dicts so callers don't need to know
 about CSV internals.
@@ -88,6 +89,23 @@ def load_trail_maps(path: Path = _DATA_DIR / "trail_maps.csv") -> dict[tuple[str
     return maps
 
 
+def load_snow_reports(path: Path = _DATA_DIR / "snow_reports.csv") -> dict[tuple[str, str], str]:
+    """Load snow_reports.csv (semicolon-delimited, '#' comments): (display, state) → URL."""
+    reports: dict[tuple[str, str], str] = {}
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            rows = csv.reader((l for l in f if not l.startswith("#")), delimiter=";")
+            for row in rows:
+                if len(row) < 3 or not row[0].strip():
+                    continue
+                display, state, url = (c.strip() for c in row[:3])
+                if url:
+                    reports[(display, state)] = url
+    except FileNotFoundError:
+        logger.warning("[content] snow_reports.csv not found at %s", path)
+    return reports
+
+
 def load_links(path: Path = _DATA_DIR / "links.csv") -> list[SnowLink]:
     """Load snow science / research links from links.csv (semicolon-delimited)."""
     links = []
@@ -158,11 +176,13 @@ class ContentLibrary:
     """
 
     def __init__(self, links: list[SnowLink], playlists: list[Playlist], photos: list[Photo],
-                 trail_maps: Optional[dict[tuple[str, str], TrailMap]] = None) -> None:
+                 trail_maps: Optional[dict[tuple[str, str], TrailMap]] = None,
+                 snow_reports: Optional[dict[tuple[str, str], str]] = None) -> None:
         self._links      = links
         self._playlists  = playlists
         self._photos     = photos
         self._trail_maps = trail_maps or {}
+        self._snow_reports = snow_reports or {}
 
     @classmethod
     def load(cls, photos_dir: Optional[Path] = None) -> "ContentLibrary":
@@ -170,12 +190,17 @@ class ContentLibrary:
         playlists = load_playlists()
         photos    = load_photos(photos_dir=photos_dir or _DATA_DIR / "photos")
         trail_maps = load_trail_maps()
-        logger.info("[content] Loaded %d links, %d playlists, %d photos, %d trail maps",
-                    len(links), len(playlists), len(photos), len(trail_maps))
-        return cls(links=links, playlists=playlists, photos=photos, trail_maps=trail_maps)
+        snow_reports = load_snow_reports()
+        logger.info("[content] Loaded %d links, %d playlists, %d photos, %d trail maps, %d snow reports",
+                    len(links), len(playlists), len(photos), len(trail_maps), len(snow_reports))
+        return cls(links=links, playlists=playlists, photos=photos, trail_maps=trail_maps,
+                   snow_reports=snow_reports)
 
     def trail_map(self, display: str, state: str) -> Optional[TrailMap]:
         return self._trail_maps.get((display, state))
+
+    def snow_report_url(self, display: str, state: str) -> Optional[str]:
+        return self._snow_reports.get((display, state))
 
     def all_links(self) -> list[SnowLink]:
         return list(self._links)

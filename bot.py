@@ -54,7 +54,7 @@ from snowbot.menu import (
     find_menu_keyword, format_resorts_menu, format_small_talk_reply, is_menu_trigger,
     is_small_talk,
     area_display, area_label, area_resorts, find_area_request, resolve_area,
-    format_settings, format_trail_map, parse_map_request, trail_map_line,
+    format_settings, format_trail_map, parse_map_request, resort_links_posts,
 )
 from snowbot.snow.resolver import _RESORTS_BY_REGION, query_for, resort_query
 from snowbot.snow.formatter import SnowFormatter
@@ -337,10 +337,10 @@ class Snowbot:
                     f"⚠️ Live data is unavailable.\n"
                     f"This report is from\n{_age_text(report.stale_fetched_at)} ago."
                 ))
-            # Full reports end with a link to the resort's trail map (or website)
-            line = trail_map_line(self._content.trail_map(loc.name, loc.state))
-            if line:
-                thread_posts.append(line)
+            # Full reports end with links to the resort's own snow report and trail map
+            thread_posts.extend(resort_links_posts(
+                self._content.snow_report_url(loc.name, loc.state),
+                self._content.trail_map(loc.name, loc.state)))
             if request.source_channel == "dm" and request.requester_did:
                 self._last_resort[request.requester_did] = (loc.name, loc.state)
             if resort_selected:

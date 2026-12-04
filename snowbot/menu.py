@@ -234,6 +234,27 @@ def format_trail_map(tm, name: str) -> str:
     return f"Sorry, no trail map for {name} yet."
 
 
+def snow_report_line(url: Optional[str], tm) -> str:
+    """
+    One line for the end of a DM snow report: the resort's own snow report.
+    Without one, the resort's website, unless the trail-map line already gives it.
+    """
+    if url:
+        return f"📊 Resort snow report: {url}"
+    if tm and tm.url and tm.site:
+        return f"🌐 Resort site: {tm.site}"
+    return ""
+
+
+def resort_links_posts(snow_url: Optional[str], tm, limit: int = 300) -> list[str]:
+    """The link lines that end a DM report: one post if both fit, else one each."""
+    lines = [l for l in (snow_report_line(snow_url, tm), trail_map_line(tm)) if l]
+    joined = "\n".join(lines)
+    if not lines:
+        return []
+    return [joined] if len(joined) <= limit else lines
+
+
 def trail_map_line(tm) -> str:
     """One line for the end of a DM snow report."""
     if tm and tm.url:

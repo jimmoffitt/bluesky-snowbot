@@ -19,7 +19,7 @@ An experimental Bluesky bot that answers "how's the snow?" for 110 ski resorts a
 
 | Send | You get |
 |---|---|
-| `Vail`, `Park City`, "snow at Alta?" | That resort's snow report and 7-day forecast |
+| `Vail`, `Park City`, "snow at Alta?" | That resort's snow report and 7-day forecast, ending with links to the resort's own snow report and trail map |
 | `menu` | The main menu: snow reports, learn about snow, photos, playlists, help |
 | `Colorado`, `Japan`, `US Midwest` | A numbered list of resorts in that state, country, or region |
 | a number | Picks from the list you were just shown |
@@ -60,6 +60,28 @@ Resort lists mark the data quality for each resort:
 - `❄` a SNOTEL station on or very near the mountain
 - `≈` a station nearby
 - `○` model data only (Open-Meteo)
+
+### Measured vs. modeled snow
+
+There are two kinds of snow numbers in a report, and they come from very different places.
+
+**Measured (SNOTEL, `❄` / `≈`).** SNOTEL stations are automated USDA sites in the mountains of the western US. Each one has a snow pillow that weighs the snowpack (snow water equivalent) and a sonic sensor that measures its depth, reporting about once an hour. When a resort has a station nearby, its base depth is a real measurement — but of one spot, usually in a sheltered clearing, which can read quite differently from groomed runs or a windblown ridge.
+
+**Modeled (Open-Meteo, `○`).** Everywhere else, depth and snowfall come from numerical weather models: physics simulations of the atmosphere and land surface run on a grid by national weather services. Open-Meteo picks the best models for each location (its "best match" setting) on top of a global backbone of NOAA GFS, ECMWF IFS, and DWD ICON:
+
+| Region | Models added | Grid spacing |
+|---|---|---|
+| North America | NOAA RRFS | about 3 km |
+| Japan | JMA MSM | about 5 km |
+| France & the Western Alps | Météo-France AROME / ARPEGE | about 1.5 km |
+| Central Europe | DWD ICON-EU / ICON-D2 | about 2–7 km |
+| Elsewhere (e.g. New Zealand) | global models only | about 9–25 km |
+
+- **Snow depth** is the model's estimate of snow on the ground, averaged over a whole grid cell. A 3–25 km cell blends valleys, slopes, and peaks, so in the mountains it is often far from what a resort reports. It also knows nothing about snowmaking, grooming, or skier traffic, so it usually reads low early in the season, when resorts open on man-made snow.
+- **New snow (24/48/72h)** adds up the model's hourly snowfall. "Past" values come from the model's most recent runs (archived forecasts), not from observations.
+- **Temperature and wind** are adjusted to the resort's location with a 90 m terrain map, so they are more trustworthy than modeled depth.
+
+In short: treat `○` depth as a rough indicator of whether there's snow, and new-snow totals as the model's best guess. For the base depth a resort actually reports, check its own snow report: every DM report ends with a link to it.
 
 The resort table (names, aliases, coordinates, elevation, nearest SNOTEL station) is hand-curated in `snowbot/snow/resolver.py`. A name not in the table falls back to geocoding through OpenStreetMap Nominatim, so the bot can still answer for a smaller hill. A background job refreshes every resort in the list once an hour (a few batched Open-Meteo requests), so most replies come straight from the cache instead of waiting on a live call. Other places are looked up live and cached for 30 minutes.
 
