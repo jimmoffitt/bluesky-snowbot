@@ -38,6 +38,8 @@ Post `@snowbot.bsky.social Mammoth` and the bot replies under your post with a o
 
 Every morning at 8:15 Mountain time the bot posts a summary of the resorts that publish their own numbers (Copper, Eldora, Snowbird, Mt. Bachelor): new snow and base depth from each resort's morning report, and lifts and trails open or scheduled to open that day. It's posted by `scripts/post_resort_summary.py` from cron (`--dry-run` prints it instead), and skips the day when no resort has a recent report. The lift and trail counts come from the JSON behind each resort's own lift & trail page, which isn't an official feed, so a resort's line drops them if that changes.
 
+At 6:00 AM Mountain it also posts the resorts with significant snow in the forecast: every resort in the list whose model forecast adds up to 6" or more over the next three days (tomorrow on), biggest first. It reads the forecasts the bot already caches each hour, so it makes no weather requests of its own, and it posts nothing when no resort reaches 6". That's `scripts/post_forecast_summary.py` (`--dry-run`, `--days`, `--min-inches`).
+
 ### What's public and what's private
 
 | Trigger | Where the reply goes |
