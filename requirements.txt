@@ -12,6 +12,9 @@ geopy>=2.4.0             # resort name → lat/lon via Nominatim fallback
 # Bluesky (AT Protocol)
 atproto>=0.0.73          # official Bluesky Python SDK
 
+# Morning summary image (scripts/post_resort_summary.py)
+Pillow>=10.1.0            # renders the table; fonts bundled in snowbot/data/fonts
+
 # Testing
 pytest>=7.4.0
 pytest-mock>=3.12.0
