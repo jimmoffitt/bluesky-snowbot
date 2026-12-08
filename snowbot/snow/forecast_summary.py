@@ -3,18 +3,19 @@ Forecast post: the resorts with significant snow in the next few days.
 
 Reads the 7-day forecasts the bot's hourly refresh caches for every resort in
 the table (Open-Meteo model forecasts), adds up the next few days' snowfall,
-and lists the resorts over a threshold, biggest first, in a thread of
-≤300-character posts. Run once a morning by scripts/post_forecast_summary.py.
+and lists the resorts over a threshold, biggest first: a table image
+(summary_card.render_forecast_card) with every resort in its alt text, and a
+short headline as the post text. Run once a morning by
+scripts/post_forecast_summary.py.
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Optional
 
-BLUESKY_LIMIT = 300
 CM_PER_IN = 2.54
 
 DEFAULT_DAYS = 3          # tomorrow and the two days after
@@ -26,6 +27,11 @@ class ResortForecast:
     name: str
     state: str
     total_in: float
+    days: list[float] = field(default_factory=list)    # inches per day, from tomorrow
+
+    @property
+    def short(self) -> str:
+        return short_name(self.name)
 
 
 def short_name(display: str) -> str:
@@ -33,13 +39,19 @@ def short_name(display: str) -> str:
     return re.sub(r"\s+(Mountain Resort|Ski Resort|Alpine Resort|Resort)$", "", display)
 
 
-def total_snow_in(forecast: list[dict], start: date, days: int) -> Optional[float]:
-    """Forecast snowfall (inches) over `days` days from `start`, or None if any day is missing."""
+def daily_snow_in(forecast: list[dict], start: date, days: int) -> Optional[list[float]]:
+    """Forecast snowfall (inches) for each of `days` days from `start`, or None if any day is missing."""
     by_date = {d["date"]: d.get("snowfall_cm") or 0.0 for d in forecast}
     wanted = [(start + timedelta(days=i)).isoformat() for i in range(days)]
     if not all(w in by_date for w in wanted):
         return None
-    return sum(by_date[w] for w in wanted) / CM_PER_IN
+    return [by_date[w] / CM_PER_IN for w in wanted]
+
+
+def total_snow_in(forecast: list[dict], start: date, days: int) -> Optional[float]:
+    """Forecast snowfall (inches) over `days` days from `start`, or None if any day is missing."""
+    per_day = daily_snow_in(forecast, start, days)
+    return sum(per_day) if per_day is not None else None
 
 
 def pick_resorts(forecasts: list[tuple[str, str, list[dict]]], today: date,
@@ -47,59 +59,37 @@ def pick_resorts(forecasts: list[tuple[str, str, list[dict]]], today: date,
     """Resorts at or over min_in in the next `days` days (from tomorrow), biggest first."""
     out = []
     for name, state, forecast in forecasts:
-        total = total_snow_in(forecast, today + timedelta(days=1), days)
-        if total is not None and total >= min_in:
-            out.append(ResortForecast(name, state, total))
+        per_day = daily_snow_in(forecast, today + timedelta(days=1), days)
+        if per_day is not None and sum(per_day) >= min_in:
+            out.append(ResortForecast(name, state, sum(per_day), per_day))
     return sorted(out, key=lambda r: -r.total_in)
 
 
-MAX_POSTS = 6     # a thread longer than this ends with "+N more"
-
-
-def build_forecast_posts(picked: list[ResortForecast], today: date,
-                         days: int = DEFAULT_DAYS, min_in: float = DEFAULT_MIN_IN,
-                         max_posts: int = MAX_POSTS) -> list[str]:
-    """
-    The post thread: every resort over the threshold, biggest first, split
-    across as many ≤300-character posts as it takes (up to max_posts; past
-    that the last post ends with "+N more"). Empty when no resort qualifies.
-    """
-    if not picked:
-        return []
+def build_forecast_text(picked: list[ResortForecast], today: date, days: int = DEFAULT_DAYS) -> str:
+    """The post text: a headline and the leader. The table is in the image."""
     first, last = today + timedelta(days=1), today + timedelta(days=days)
-    span = f"{first:%a %b} {first.day} – {last:%a %b} {last.day}"
-    head = ["❄️ Snow on the way", f"{span}, model forecast", ""]
-    foot = ["", "DM me a resort for its 7-day forecast."]
-    lines = [f'{short_name(r.name)}, {r.state}: {r.total_in:.0f}"' for r in picked]
+    text = f"❄️ Snow on the way, {first:%a %b} {first.day} – {last:%a %b} {last.day}"
+    if picked:
+        top = picked[0]
+        text += f'\n{top.short}, {top.state} leads with {top.total_in:.0f}" in the forecast.'
+    return text
 
-    def fits(post_lines):
-        return len("\n".join(post_lines)) <= BLUESKY_LIMIT
 
-    more_room = [f'+{len(lines)} more over {min_in:.0f}"']   # widest "+N more" line
-    posts: list[list[str]] = []
-    i = 0
-    while i < len(lines):
-        n = len(posts) + 1
-        last_allowed = n == max_posts
-        cur = list(head) if n == 1 else [f"❄️ Snow on the way, continued ({n})", ""]
-        # The last allowed post keeps room for "+N more" and the footer
-        reserve = more_room + foot if last_allowed else []
-        start_i = i
-        while i < len(lines) and fits(cur + [lines[i]] + (reserve if i < len(lines) - 1 else [])):
-            cur.append(lines[i])
-            i += 1
-        if i == start_i:                       # can't happen with real resort names
+def build_forecast_alt(picked: list[ResortForecast], today: date, days: int = DEFAULT_DAYS,
+                       min_in: float = DEFAULT_MIN_IN) -> str:
+    """Every resort over the threshold as text, for the image's alt text (≤2000 characters)."""
+    first, last = today + timedelta(days=1), today + timedelta(days=days)
+    lines = [f'Resorts with {min_in:.0f}" or more of snow forecast from {first:%A, %B} {first.day} '
+             f'to {last:%A, %B} {last.day} (model forecast), biggest first.']
+    for r in picked:
+        per_day = ", ".join(f'{d:%a} {v:.0f}"' for d, v in
+                            zip((first + timedelta(days=i) for i in range(days)), r.days))
+        line = f'{r.short}, {r.state}: {r.total_in:.0f}"' + (f" ({per_day})" if per_day else "") + "."
+        if len("\n".join(lines + [line])) > 1950:
+            lines.append(f"And {len(picked) - (len(lines) - 1)} more.")
             break
-        posts.append(cur)
-        if last_allowed and i < len(lines):
-            cur.append(f'+{len(lines) - i} more over {min_in:.0f}"')
-            break
-    # The footer goes on the last post, or a post of its own if it won't fit
-    if fits(posts[-1] + foot):
-        posts[-1] += foot
-    else:
-        posts.append(foot[1:])
-    return ["\n".join(p) for p in posts]
+        lines.append(line)
+    return "\n".join(lines)
 
 
 # Ski seasons, as (month, day) start and end, generous at both ends so early
