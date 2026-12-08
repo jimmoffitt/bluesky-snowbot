@@ -101,8 +101,8 @@ class BlueskyDMNotifyChannel(NotificationChannel):
 
     def _login(self) -> bool:
         try:
-            from atproto import Client
-            self._client = Client()
+            from snowbot.bsky_client import make_client
+            self._client = make_client()
             self._client.login(self._handle, self._app_password)
             self._chat_client = self._client.with_bsky_chat_proxy()
             logger.info("[bluesky_dm] Authenticated as %s", self._handle)

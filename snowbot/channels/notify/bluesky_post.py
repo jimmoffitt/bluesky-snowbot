@@ -122,8 +122,8 @@ class BlueskyPostNotifyChannel(NotificationChannel):
 
     def _login(self) -> bool:
         try:
-            from atproto import Client
-            self._client = Client()
+            from snowbot.bsky_client import make_client
+            self._client = make_client()
             self._client.login(self._handle, self._app_password)
             logger.info("[bluesky_post] Authenticated as %s", self._handle)
             return True

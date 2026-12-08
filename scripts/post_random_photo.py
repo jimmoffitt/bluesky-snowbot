@@ -35,9 +35,9 @@ def post_photo(photo, dry_run: bool = False) -> None:
         print("\n[dry-run] Would post to @snowbot.bsky.social — skipping.")
         return
 
-    from atproto import Client
+    from snowbot.bsky_client import make_client
 
-    client = Client()
+    client = make_client()
     client.login(settings.bluesky_handle, settings.bluesky_app_password)
 
     with open(photo.path, "rb") as f:

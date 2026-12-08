@@ -126,8 +126,8 @@ class DMAlertChannel(AlertChannel):
 
     def _login(self) -> None:
         try:
-            from atproto import Client
-            self._client = Client()
+            from snowbot.bsky_client import make_client
+            self._client = make_client()
             self._client.login(self._handle, self._app_password)
             self._own_did = self._client.me.did
             self._chat_client = self._client.with_bsky_chat_proxy()

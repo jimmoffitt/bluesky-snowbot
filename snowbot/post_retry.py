@@ -22,8 +22,8 @@ RECENT = timedelta(hours=2)
 
 
 def _client():
-    from atproto import Client
-    return Client()
+    from snowbot.bsky_client import make_client
+    return make_client()
 
 
 def find_recent_post(client, handle: str, text: str) -> Optional[str]:
