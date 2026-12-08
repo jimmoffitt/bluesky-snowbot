@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 from datetime import date, datetime
 from pathlib import Path
 
@@ -30,7 +31,32 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from snowbot.config.settings import Settings
 from snowbot.snow.morning_summary import build_alt_text, build_post, build_rows, fetch_all, post_length
+from snowbot.post_retry import post_image_with_retries
+from snowbot.snow.resort_feed_client import ResortFeedClient
 from snowbot.snow.summary_card import render_card
+
+
+FEED_RETRY_WAITS = (60, 180, 300)    # seconds; about 9 minutes in all
+
+
+def fetch_with_retries(waits=FEED_RETRY_WAITS, sleep=time.sleep):
+    """
+    Every resort's report and lift/trail counts. A resort that returns nothing
+    at all is almost always a network failure (Dec 8, 2026: DNS lookups failing
+    on the Pi), so it's fetched again a few times before posting without it.
+    """
+    client = ResortFeedClient()
+    reports = fetch_all(client)
+    for wait in waits:
+        missing = [k for k, (rr, lt) in reports.items() if rr is None and lt is None]
+        if not missing:
+            break
+        print(f"{datetime.now():%Y-%m-%d %H:%M} No data for {', '.join(k[0] for k in missing)}; "
+              f"retrying in {wait // 60} min", flush=True)
+        sleep(wait)
+        for key in missing:
+            reports[key] = (client.fetch(*key), client.fetch_lift_trail(*key))
+    return reports
 
 
 def main() -> int:
@@ -42,7 +68,7 @@ def main() -> int:
 
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     today = date.today()
-    rows = build_rows(fetch_all(), today=today)
+    rows = build_rows(fetch_with_retries(), today=today)
     if not rows:
         print(f"{stamp} No recent resort reports — nothing posted.")
         return 0
@@ -59,16 +85,15 @@ def main() -> int:
         print("[dry-run] Not posted.")
         return 0
 
-    from atproto import Client, models
-
     settings = Settings.load()
-    client = Client()
-    client.login(settings.bluesky_handle, settings.bluesky_app_password)
-    ref = client.send_image(
-        text=text, image=png, image_alt=alt,
-        image_aspect_ratio=models.AppBskyEmbedDefs.AspectRatio(width=width, height=height),
-    )
-    print(f"{stamp} Posted: {ref.uri}")
+    try:
+        uri = post_image_with_retries(
+            settings.bluesky_handle, settings.bluesky_app_password, text, png, alt, (width, height),
+            log=lambda msg: print(f"{datetime.now():%Y-%m-%d %H:%M} {msg}", flush=True))
+    except RuntimeError as exc:
+        print(f"{stamp} Not posted: {exc} ({exc.__cause__!r})")
+        return 1
+    print(f"{datetime.now():%Y-%m-%d %H:%M} Posted: {uri}")
     return 0
 
 

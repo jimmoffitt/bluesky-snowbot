@@ -32,6 +32,7 @@ from snowbot.snow.forecast_summary import (
     DEFAULT_DAYS, DEFAULT_MIN_IN, build_forecast_alt, build_forecast_text, load_cached_forecasts,
     pick_resorts,
 )
+from snowbot.post_retry import post_image_with_retries
 from snowbot.snow.summary_card import render_forecast_card
 from snowbot.storage.db import Database
 
@@ -69,15 +70,14 @@ def main() -> int:
         print("[dry-run] Not posted.")
         return 0
 
-    from atproto import Client, models
-
-    client = Client()
-    client.login(settings.bluesky_handle, settings.bluesky_app_password)
-    ref = client.send_image(
-        text=text, image=png, image_alt=alt,
-        image_aspect_ratio=models.AppBskyEmbedDefs.AspectRatio(width=width, height=height),
-    )
-    print(f"{stamp} Posted: {ref.uri}")
+    try:
+        uri = post_image_with_retries(
+            settings.bluesky_handle, settings.bluesky_app_password, text, png, alt, (width, height),
+            log=lambda msg: print(f"{datetime.now():%Y-%m-%d %H:%M} {msg}", flush=True))
+    except RuntimeError as exc:
+        print(f"{stamp} Not posted: {exc} ({exc.__cause__!r})")
+        return 1
+    print(f"{datetime.now():%Y-%m-%d %H:%M} Posted: {uri}")
     return 0
 
 
