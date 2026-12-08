@@ -25,6 +25,7 @@ from snowbot.channels.notify.base import (
     NotificationPayload,
     NotificationResult,
 )
+from snowbot.log_util import describe
 
 logger = logging.getLogger(__name__)
 
@@ -86,7 +87,7 @@ class BlueskyDMNotifyChannel(NotificationChannel):
                 logger.info("[bluesky_dm] Sent message %d/%d to convo %s",
                             i + 1, len(messages), convo_id)
             except Exception as exc:
-                logger.error("[bluesky_dm] Failed on message %d: %s", i, exc)
+                logger.error("[bluesky_dm] Failed on message %d: %s", i, describe(exc))
                 return NotificationResult(
                     success=sent_any, channel=self.CHANNEL_NAME, error=str(exc),
                 )
@@ -123,7 +124,7 @@ class BlueskyDMNotifyChannel(NotificationChannel):
             )
             return getattr(getattr(resp, "convo", None), "id", None)
         except Exception as exc:
-            logger.error("[bluesky_dm] Could not get/create convo with %s: %s", handle, exc)
+            logger.error("[bluesky_dm] Could not get/create convo with %s: %s", handle, describe(exc))
             return None
 
     def _send_message(self, convo_id: str, text: str) -> None:

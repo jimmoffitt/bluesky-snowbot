@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Optional
 
 from snowbot.snow.models import ResortOperations
+from snowbot.log_util import describe
 
 logger = logging.getLogger(__name__)
 
@@ -227,5 +228,5 @@ class MockSnoCountryClient:
                 return {}
             return {k: v for k, v in data.items() if k != "resort_id"}
         except Exception as exc:
-            logger.warning("[snocountry-mock] Could not load override file: %s", exc)
+            logger.warning("[snocountry-mock] Could not load override file: %s", describe(exc))
             return {}

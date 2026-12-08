@@ -27,6 +27,7 @@ from typing import Optional
 
 from snowbot.channels.alert.base import AlertChannel, AlertRequest
 from snowbot.config.settings import Settings
+from snowbot.log_util import describe
 
 logger = logging.getLogger(__name__)
 
@@ -150,7 +151,7 @@ class FirehoseAlertChannel(AlertChannel):
             except Exception as exc:
                 if self._stop_event.is_set():
                     break
-                logger.warning("[firehose] Reconnecting after error: %s", exc)
+                logger.warning("[firehose] Reconnecting after error: %s", describe(exc))
                 self._stop_event.wait(timeout=5)
 
     @staticmethod
@@ -168,7 +169,7 @@ class FirehoseAlertChannel(AlertChannel):
                 logger.info("[firehose] Bot DID resolved: %s", did)
                 return did
         except Exception as exc:
-            logger.warning("[firehose] Could not resolve bot DID: %s", exc)
+            logger.warning("[firehose] Could not resolve bot DID: %s", describe(exc))
             return None
 
     def _is_trigger(self, text: str) -> bool:

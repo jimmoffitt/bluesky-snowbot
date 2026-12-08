@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 import requests
+from snowbot.log_util import describe
 
 logger = logging.getLogger(__name__)
 
@@ -89,7 +90,7 @@ class SnotelClient:
                 return data[0] if data else None
             return data
         except Exception as exc:
-            logger.warning("[snotel] Failed to fetch metadata for %s: %s", triplet, exc)
+            logger.warning("[snotel] Failed to fetch metadata for %s: %s", triplet, describe(exc))
             return None
 
     def _fetch_elements(self, triplet: str) -> tuple[Optional[float], Optional[float]]:
@@ -119,7 +120,7 @@ class SnotelClient:
             wteq = self._latest_value(station_result, "WTEQ")
             return snwd, wteq
         except Exception as exc:
-            logger.warning("[snotel] Failed to fetch elements for %s: %s", triplet, exc)
+            logger.warning("[snotel] Failed to fetch elements for %s: %s", triplet, describe(exc))
             return None, None
 
     @staticmethod

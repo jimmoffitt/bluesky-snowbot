@@ -31,6 +31,7 @@ from typing import Optional
 
 from snowbot.channels.alert.base import AlertChannel, AlertRequest
 from snowbot.config.settings import Settings
+from snowbot.log_util import describe
 
 logger = logging.getLogger(__name__)
 
@@ -107,7 +108,7 @@ class DMAlertChannel(AlertChannel):
                 if self._check_dms():
                     self._last_activity = time.monotonic()
             except Exception as exc:
-                logger.warning("[dm] Error during poll: %s", exc)
+                logger.warning("[dm] Error during poll: %s", describe(exc))
                 if "auth" in str(exc).lower() or "expired" in str(exc).lower():
                     self._login()
             interval = self._next_interval(time.monotonic())
@@ -146,7 +147,7 @@ class DMAlertChannel(AlertChannel):
         try:
             cursor, logs = self._fetch_log()
         except Exception as exc:
-            logger.warning("[dm] get_log failed: %s", exc)
+            logger.warning("[dm] get_log failed: %s", describe(exc))
             return 0
 
         if cursor:
@@ -212,7 +213,7 @@ class DMAlertChannel(AlertChannel):
             try:
                 logs.append(atproto_models.ChatBskyConvoDefs.LogCreateMessage.model_validate(entry))
             except Exception as exc:
-                logger.warning("[dm] Skipping unparseable message log entry: %s", exc)
+                logger.warning("[dm] Skipping unparseable message log entry: %s", describe(exc))
         return content.get("cursor"), logs
 
     # ------------------------------------------------------------------

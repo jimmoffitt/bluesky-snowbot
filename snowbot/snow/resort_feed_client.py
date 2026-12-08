@@ -39,6 +39,7 @@ from typing import Optional
 import requests
 
 from snowbot.snow.models import ResortReported
+from snowbot.log_util import describe
 
 logger = logging.getLogger(__name__)
 
@@ -141,7 +142,7 @@ class ResortFeedClient:
             resp = self._session.get(url, timeout=TIMEOUT)
             resp.raise_for_status()
         except requests.RequestException as exc:
-            logger.warning("[resort-feed] %s: %s", display, exc)
+            logger.warning("[resort-feed] %s: %s", display, describe(exc))
             return None
         report = parse_feed(resp.text)
         if report is None:
@@ -158,7 +159,7 @@ class ResortFeedClient:
             resp.raise_for_status()
             status = parse_lift_trail(resp.json())
         except (requests.RequestException, ValueError) as exc:
-            logger.warning("[resort-feed] %s lift/trail: %s", display, exc)
+            logger.warning("[resort-feed] %s lift/trail: %s", display, describe(exc))
             return None
         if status is None:
             logger.warning("[resort-feed] %s: no usable lift/trail status", display)

@@ -26,6 +26,7 @@ import re
 from typing import Optional
 
 from snowbot.snow.models import ResortLocation
+from snowbot.log_util import describe
 
 logger = logging.getLogger(__name__)
 
@@ -664,7 +665,7 @@ class SnowResolver:
             logger.warning("[resolver] geopy not installed; Nominatim fallback unavailable")
             return None
         except Exception as exc:
-            logger.warning("[resolver] Nominatim fallback failed for %r: %s", raw, exc)
+            logger.warning("[resolver] Nominatim fallback failed for %r: %s", raw, describe(exc))
             return None
 
 

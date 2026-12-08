@@ -21,6 +21,7 @@ from snowbot.channels.notify.base import (
     NotificationPayload,
     NotificationResult,
 )
+from snowbot.log_util import describe
 
 logger = logging.getLogger(__name__)
 
@@ -108,7 +109,7 @@ class BlueskyPostNotifyChannel(NotificationChannel):
                     time.sleep(INTER_POST_DELAY)
 
             except Exception as exc:
-                logger.error("[bluesky_post] Failed on post %d: %s", i, exc)
+                logger.error("[bluesky_post] Failed on post %d: %s", i, describe(exc))
                 return NotificationResult(
                     success=False, channel=self.CHANNEL_NAME,
                     post_uri=root_uri, error=str(exc),
@@ -131,7 +132,7 @@ class BlueskyPostNotifyChannel(NotificationChannel):
             logger.error("[bluesky_post] atproto not installed: pip install atproto")
             return False
         except Exception as exc:
-            logger.error("[bluesky_post] Login failed: %s", exc)
+            logger.error("[bluesky_post] Login failed: %s", describe(exc))
             return False
 
     def _post(

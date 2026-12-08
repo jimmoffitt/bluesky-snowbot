@@ -39,6 +39,7 @@ from snowbot.snow.resort_feed_client import ResortFeedClient, has_feed
 from snowbot.snow.snocountry_client import SnoCountryClient
 from snowbot.snow.snocountry_mock import MockSnoCountryClient
 from snowbot.snow.snotel_client import SnotelClient
+from snowbot.log_util import describe
 
 logger = logging.getLogger(__name__)
 
@@ -133,7 +134,7 @@ class SnowService:
                     [(l.lat, l.lon) for l in batch],
                     nbm=[in_nbm_conus(l.lat, l.lon, l.country) for l in batch])
             except Exception as exc:
-                logger.warning("[refresh] Open-Meteo batch of %d failed: %s", len(batch), exc)
+                logger.warning("[refresh] Open-Meteo batch of %d failed: %s", len(batch), describe(exc))
                 failed += len(batch)
                 continue
             for location, raw in zip(batch, raws):
@@ -145,7 +146,7 @@ class SnowService:
                     )
                     ok += 1
                 except Exception as exc:
-                    logger.warning("[refresh] %s failed: %s", location.name, exc)
+                    logger.warning("[refresh] %s failed: %s", location.name, describe(exc))
                     failed += 1
         return ok, failed
 

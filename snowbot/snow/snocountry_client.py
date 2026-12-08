@@ -29,6 +29,7 @@ from typing import Optional
 import requests
 
 from snowbot.snow.models import ResortOperations
+from snowbot.log_util import describe
 
 logger = logging.getLogger(__name__)
 
@@ -81,10 +82,10 @@ class SnoCountryClient:
             resp.raise_for_status()
             data = resp.json()
         except requests.RequestException as exc:
-            logger.warning("[snocountry] HTTP error for resort %s: %s", resort_id, exc)
+            logger.warning("[snocountry] HTTP error for resort %s: %s", resort_id, describe(exc))
             return None
         except ValueError as exc:
-            logger.warning("[snocountry] JSON parse error for resort %s: %s", resort_id, exc)
+            logger.warning("[snocountry] JSON parse error for resort %s: %s", resort_id, describe(exc))
             return None
 
         items = data.get("items", [])
