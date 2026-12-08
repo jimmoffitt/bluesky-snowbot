@@ -102,12 +102,39 @@ def build_forecast_posts(picked: list[ResortForecast], today: date,
     return ["\n".join(p) for p in posts]
 
 
-def load_cached_forecasts(db, max_age_hours: float = 6) -> list[tuple[str, str, list[dict]]]:
-    """(display, state, forecast days) for every resort with a recent cached report."""
+# Ski seasons, as (month, day) start and end, generous at both ends so early
+# openers (October in Colorado) and late closers (June at Mammoth) still count.
+# Southern Hemisphere resorts (New Zealand) run roughly June to October.
+NORTH_SEASON = ((10, 15), (6, 15))     # Oct 15 – Jun 15, across the new year
+SOUTH_SEASON = ((6, 1), (10, 31))      # Jun 1 – Oct 31
+
+
+def in_season(lat: float, day: date) -> bool:
+    """
+    Whether a resort at this latitude is in its ski season on `day`. A summer
+    storm can drop real snow on a closed resort (Treble Cone, Dec 2026), but a
+    "snow on the way" post for skiers shouldn't list it.
+    """
+    md = (day.month, day.day)
+    if lat < 0:
+        start, end = SOUTH_SEASON
+        return start <= md <= end
+    start, end = NORTH_SEASON
+    return md >= start or md <= end
+
+
+def load_cached_forecasts(db, today: Optional[date] = None,
+                          max_age_hours: float = 6) -> list[tuple[str, str, list[dict]]]:
+    """
+    (display, state, forecast days) for every resort with a recent cached
+    report. Given today, resorts out of season (see in_season) are left out.
+    """
     from snowbot.snow.resolver import _RESORTS, _entry_to_location
     out = []
     for entry in _RESORTS:
         loc = _entry_to_location(entry)
+        if today is not None and not in_season(loc.lat, today):
+            continue
         cached = db.get_latest_snow(loc.lat, loc.lon, max_age_hours=max_age_hours)
         if cached:
             out.append((entry["display"], entry["state"], cached["report_json"].get("forecast", [])))

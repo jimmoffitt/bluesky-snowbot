@@ -3,7 +3,7 @@
 from datetime import date
 
 from snowbot.snow.forecast_summary import (
-    MAX_POSTS, ResortForecast, build_forecast_posts, load_cached_forecasts, pick_resorts, short_name,
+    MAX_POSTS, ResortForecast, build_forecast_posts, in_season, load_cached_forecasts, pick_resorts, short_name,
     total_snow_in,
 )
 from snowbot.snow.resolver import _RESORTS, _entry_to_location
@@ -87,3 +87,25 @@ def test_load_cached_forecasts(db):
                         report_json={"forecast": _days(10, 10, 10)}, ttl_minutes=90)
     out = load_cached_forecasts(db)
     assert out == [(_RESORTS[0]["display"], _RESORTS[0]["state"], _days(10, 10, 10))]
+
+
+def test_in_season_by_hemisphere():
+    vail, treble_cone = 39.64, -44.63
+    assert in_season(vail, date(2026, 12, 7)) and not in_season(treble_cone, date(2026, 12, 7))
+    assert in_season(treble_cone, date(2026, 7, 15)) and not in_season(vail, date(2026, 7, 15))
+    assert in_season(vail, date(2026, 10, 15)) and in_season(vail, date(2027, 6, 15))
+    assert not in_season(vail, date(2026, 10, 14)) and not in_season(vail, date(2027, 6, 16))
+    assert in_season(treble_cone, date(2026, 6, 1)) and not in_season(treble_cone, date(2026, 11, 1))
+
+
+def test_load_cached_forecasts_leaves_out_resorts_out_of_season(db):
+    north = next(e for e in _RESORTS if e["lat"] > 0)
+    south = next(e for e in _RESORTS if e["lat"] < 0)
+    for e in (north, south):
+        loc = _entry_to_location(e)
+        db.save_cached_snow(lat=loc.lat, lon=loc.lon, display_name=loc.name,
+                            report_json={"forecast": _days(10, 10, 10)}, ttl_minutes=90)
+    names = lambda today: [d for d, _, _ in load_cached_forecasts(db, today=today)]
+    assert names(date(2026, 12, 7)) == [north["display"]]
+    assert names(date(2026, 8, 1)) == [south["display"]]
+    assert {north["display"], south["display"]} <= set(d for d, _, _ in load_cached_forecasts(db))

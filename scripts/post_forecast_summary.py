@@ -11,7 +11,8 @@ Reads the forecasts the running bot caches every hour (data/snowbot.db), so it
 makes no weather requests of its own. Runs from cron on the Pi at 6:00 AM Mountain:
     0 6 * * * cd ~/projects/bluesky-snowbot && .venv/bin/python scripts/post_forecast_summary.py >> logs/forecast_summary.log 2>&1
 
-Posts nothing when no resort is over the threshold, or the cache is empty.
+Only resorts in their ski season are listed (Northern Hemisphere mid-October
+to mid-June, Southern June to October). Posts nothing when no resort is over the threshold, or the cache is empty.
 Credentials are read from .local.env.
 """
 
@@ -43,11 +44,11 @@ def main() -> int:
 
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     settings = Settings.load()
-    with Database(path=settings.db_path) as db:
-        forecasts = load_cached_forecasts(db)
     today = date.today()
+    with Database(path=settings.db_path) as db:
+        forecasts = load_cached_forecasts(db, today=today)    # in-season resorts only
     picked = pick_resorts(forecasts, today, days=args.days, min_in=args.min_inches)
-    print(f"{stamp} {len(forecasts)} resorts cached, {len(picked)} at {args.min_inches:.0f}\"+ "
+    print(f"{stamp} {len(forecasts)} in-season resorts cached, {len(picked)} at {args.min_inches:.0f}\"+ "
           f"over {args.days} days")
     posts = build_forecast_posts(picked, today, days=args.days, min_in=args.min_inches)
     if not posts:
