@@ -6,9 +6,9 @@ Usage:
     python scripts/post_resort_summary.py --dry-run   # print, save the image, don't post
     python scripts/post_resort_summary.py             # post publicly
 
-The post is an image of the table (snowbot/snow/summary_card.py) with a short
-text: a headline and a thank-you to the resorts, linked to their snow-report
-pages. The table's numbers are also in the image's alt text.
+The post is an image of the table (snowbot/snow/summary_card.py), which also
+thanks the resorts, with a short headline as its text. The table's numbers
+are also in the image's alt text.
 
 Runs from cron on the Pi at 8:15 AM Mountain, after all four resorts have
 usually published (Mt. Bachelor posts at 7:00 AM Pacific):
@@ -29,7 +29,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from snowbot.config.settings import Settings
-from snowbot.content import load_snow_reports
 from snowbot.snow.morning_summary import build_alt_text, build_post, build_rows, fetch_all, post_length
 from snowbot.snow.summary_card import render_card
 
@@ -48,14 +47,14 @@ def main() -> int:
         print(f"{stamp} No recent resort reports — nothing posted.")
         return 0
 
-    text = build_post(rows, today, load_snow_reports())
+    text = build_post(rows, today)
     alt = build_alt_text(rows, today)
     png, (width, height) = render_card(rows, today)
     Path(args.image_out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.image_out).write_bytes(png)
 
-    print(f"{stamp} {post_length(text.build_text())} chars, image {len(png) // 1024} KB "
-          f"saved to {args.image_out}:\n{text.build_text()}\n[alt]\n{alt}")
+    print(f"{stamp} {post_length(text)} chars, image {len(png) // 1024} KB "
+          f"saved to {args.image_out}:\n{text}\n[alt]\n{alt}")
     if args.dry_run:
         print("[dry-run] Not posted.")
         return 0

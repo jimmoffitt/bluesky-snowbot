@@ -3,10 +3,10 @@ Morning summary post: the resorts' own numbers for the resorts that publish them
 
 One public post with an image of a table (summary_card.render_card): each
 resort's new snow and base depth from its daily snow report, and its lifts and
-trails open or opening today. The post text is a headline plus a thank-you to
-the resorts, whose names link to their own snow-report pages: most resorts
-don't publish their numbers, so the ones that do get the credit. The table's
-numbers are in the image's alt text too.
+trails open or opening today, with a thank-you to the resorts at the bottom:
+most resorts don't publish their numbers, so the ones that do get the credit.
+The post text is a short headline; the table's numbers are also in the
+image's alt text.
 
 Run once a morning by scripts/post_resort_summary.py.
 """
@@ -87,47 +87,18 @@ def _inches(value: Optional[float]) -> str:
     return f'{value:.0f}"' if value is not None else "—"
 
 
-def _names(names: list[str]) -> list[str]:
-    """Separators to put after each name: 'A, B, C and D'."""
-    if len(names) == 1:
-        return [""]
-    return [", "] * (len(names) - 2) + [" and ", ""]
-
-
-def build_post(rows: list[SummaryRow], today: date,
-               links: Optional[dict[tuple[str, str], str]] = None):
+def build_post(rows: list[SummaryRow], today: date) -> str:
     """
-    The post text as an atproto TextBuilder: headline, the day's leader in new
-    snow (if any resort got an inch), and the thank-you with each resort name
-    linked to its snow-report page. Under 300 characters (the leader line goes
-    first if it isn't).
+    The post text: a headline, and the day's leader in new snow if any resort
+    got an inch from today's report. The thank-you to the resorts is in the
+    image itself, so the text stays short.
     """
-    from atproto import client_utils
-
-    links = links or {}
     leader = max((r for r in rows if r.new_in is not None and r.report_note is None),
                  key=lambda r: r.new_in, default=None)
-    leader_line = (f'❄️ {leader.name} leads with {leader.new_in:.0f}" of new snow.\n'
-                   if leader is not None and leader.new_in >= 1 else "")
-
-    def compose(with_leader: bool):
-        tb = client_utils.TextBuilder()
-        tb.text(f"🏔️ Resort snow reports, {today:%a %b} {today.day}\n")
-        if with_leader:
-            tb.text(leader_line)
-        tb.text("\n🙏 Thanks to ")
-        for row, sep in zip(rows, _names([r.name for r in rows])):
-            url = links.get(row.key)
-            tb.link(row.name, url) if url else tb.text(row.name)
-            tb.text(sep)
-        tb.text(" for publishing their snow reports openly. Most resorts don't, "
-                "so we appreciate the ones that do!")
-        return tb
-
-    tb = compose(bool(leader_line))
-    if post_length(tb.build_text()) > BLUESKY_LIMIT:
-        tb = compose(False)
-    return tb
+    text = f"🏔️ Resort snow reports, {today:%a %b} {today.day}"
+    if leader is not None and leader.new_in >= 1:
+        text += f'\n❄️ {leader.name} leads with {leader.new_in:.0f}" of new snow.'
+    return text
 
 
 def build_alt_text(rows: list[SummaryRow], today: date) -> str:

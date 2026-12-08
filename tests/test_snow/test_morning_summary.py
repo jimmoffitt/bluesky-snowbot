@@ -34,9 +34,6 @@ def test_parse_lift_trail_rejects_other_shapes():
 
 FOUR = [("Copper Mountain", "CO"), ("Eldora", "CO"), ("Snowbird", "UT"), ("Mt. Bachelor", "OR")]
 
-LINKS = {k: f"https://example.com/{k[0].split()[0].lower()}" for k in FOUR}
-
-
 def _reports():
     return {
         ("Copper Mountain", "CO"): (_rr(18, 4), LiftTrailStatus(6, 23, 11, 157)),
@@ -65,27 +62,15 @@ def test_nothing_to_post_without_snow_reports():
     assert build_rows({}, today=TODAY) == []
 
 
-def test_post_thanks_resorts_with_links():
+def test_post_text_is_headline_and_leader():
     rows = build_rows(_reports(), today=TODAY)
-    tb = build_post(rows, TODAY, LINKS)
-    text = tb.build_text()
     # Leader is today's biggest: Bachelor's 12" is from yesterday's report
-    assert text.startswith('🏔️ Resort snow reports, Thu Dec 3\n❄️ Snowbird leads with 9" of new snow.\n')
-    assert "Thanks to Copper, Snowbird and Mt. Bachelor for publishing" in text
-    assert "Most resorts don't" in text
-    assert post_length(text) <= 300
-    uris = [f.features[0].uri for f in tb.build_facets()]
-    assert uris == [LINKS[("Copper Mountain", "CO")], LINKS[("Snowbird", "UT")], LINKS[("Mt. Bachelor", "OR")]]
-    linked = [text.encode()[f.index.byte_start:f.index.byte_end].decode() for f in tb.build_facets()]
-    assert linked == ["Copper", "Snowbird", "Mt. Bachelor"]
+    assert build_post(rows, TODAY) == '🏔️ Resort snow reports, Thu Dec 3\n❄️ Snowbird leads with 9" of new snow.'
 
 
-def test_no_leader_line_on_a_dry_day_and_missing_link_is_plain_text():
+def test_no_leader_line_on_a_dry_day():
     rows = build_rows({("Eldora", "CO"): (_rr(20, 0), None)}, today=TODAY)
-    tb = build_post(rows, TODAY, {})
-    assert "leads" not in tb.build_text()
-    assert "Thanks to Eldora for publishing" in tb.build_text()
-    assert tb.build_facets() == []
+    assert build_post(rows, TODAY) == "🏔️ Resort snow reports, Thu Dec 3"
 
 
 def test_alt_text_has_every_number():
