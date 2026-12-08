@@ -29,7 +29,7 @@ from typing import Optional
 
 import requests
 
-from snowbot.snow.client import SnowClient
+from snowbot.snow.client import SnowClient, in_nbm_conus
 from snowbot.snow.models import (
     ConditionsReport, DailyForecast, ResortLocation, ResortReported, SnowDepthReport,
     SnowReport, SnotelReading, wmo_description,
@@ -129,7 +129,9 @@ class SnowService:
         for i in range(0, len(locations), batch_size):
             batch = locations[i:i + batch_size]
             try:
-                raws = self._openmeteo.fetch_many([(l.lat, l.lon) for l in batch])
+                raws = self._openmeteo.fetch_many(
+                    [(l.lat, l.lon) for l in batch],
+                    nbm=[in_nbm_conus(l.lat, l.lon, l.country) for l in batch])
             except Exception as exc:
                 logger.warning("[refresh] Open-Meteo batch of %d failed: %s", len(batch), exc)
                 failed += len(batch)
@@ -150,7 +152,8 @@ class SnowService:
     def _build_report(self, location: ResortLocation) -> SnowReport:
         # Always fetch Open-Meteo for weather conditions
         logger.info("[service] Fetching Open-Meteo data for %s", location.name)
-        raw = self._openmeteo.fetch(location.lat, location.lon)
+        raw = self._openmeteo.fetch(location.lat, location.lon,
+                                    nbm=in_nbm_conus(location.lat, location.lon, location.country))
         return self._report_from_raw(location, raw)
 
     def _report_from_raw(self, location: ResortLocation, raw: dict) -> SnowReport:

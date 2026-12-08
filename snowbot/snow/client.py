@@ -45,6 +45,45 @@ DAILY_VARS = [
     "wind_speed_10m_max",
 ]
 
+# Snowfall for US resorts comes from NOAA's National Blend of Models (NBM),
+# which turns precipitation into snow with a realistic snow-to-liquid ratio.
+# Open-Meteo's default model uses a fixed ~7:1, which undercounts mountain
+# snow badly: over Dec 3–6, 2026 Snowbird reported 24", the default model
+# had 7.9" and NBM 18.9" (all models agreed on ~1.2" of water). NBM covers
+# the lower 48 only, so everywhere else keeps the default model's snowfall.
+NBM_MODEL = "ncep_nbm_conus"
+NBM_HOURLY = "snowfall"
+NBM_DAILY = "snowfall_sum"
+
+
+def in_nbm_conus(lat: float, lon: float, country: str = "US") -> bool:
+    """True for a US point in the lower 48 (NBM CONUS); False for AK, HI and abroad."""
+    return country == "US" and 24.0 <= lat <= 50.0 and -125.5 <= lon <= -66.0
+
+
+def overlay_snowfall(base: dict, nbm: dict) -> bool:
+    """
+    Replace base's hourly snowfall and daily snowfall_sum with NBM's, matched
+    by timestamp; a missing NBM value keeps the base value. Marks base with
+    "snowfall_model". Returns True if anything was replaced.
+    """
+    replaced = False
+    for section, var in (("hourly", NBM_HOURLY), ("daily", NBM_DAILY)):
+        b, n = base.get(section) or {}, nbm.get(section) or {}
+        if var not in b or var not in n:
+            continue
+        by_time = {t: v for t, v in zip(n.get("time", []), n[var]) if v is not None}
+        values = list(b[var])
+        for i, t in enumerate(b.get("time", [])):
+            if t in by_time:
+                values[i] = by_time[t]
+                replaced = True
+        b[var] = values
+    if replaced:
+        base["snowfall_model"] = NBM_MODEL
+    return replaced
+
+
 # Fail fast and retry: from the Pi, connections to Open-Meteo sometimes stall
 # in the TCP/TLS handshake while the next attempt succeeds right away.
 CONNECT_TIMEOUT = 4    # seconds to establish the connection
@@ -76,7 +115,7 @@ class SnowClient:
     def __init__(self) -> None:
         self._session = _make_session()
 
-    def fetch(self, lat: float, lon: float, past_days: int = 3) -> dict:
+    def fetch(self, lat: float, lon: float, past_days: int = 3, nbm: bool = False) -> dict:
         """
         Fetch current conditions + past 3 days of hourly data for lat/lon.
 
@@ -97,14 +136,18 @@ class SnowClient:
         resp.raise_for_status()
         data = resp.json()
         logger.debug("[client] Fetched Open-Meteo data for (%.4f, %.4f)", lat, lon)
+        if nbm:
+            self._apply_nbm([data], [(lat, lon)], past_days, (CONNECT_TIMEOUT, READ_TIMEOUT))
         return data
 
     def fetch_many(self, coords: list[tuple[float, float]], past_days: int = 3,
-                   timeout: tuple[float, float] = (6, 45)) -> list[dict]:
+                   timeout: tuple[float, float] = (6, 45),
+                   nbm: Optional[list[bool]] = None) -> list[dict]:
         """
         Fetch the same data as fetch() for several locations in one request.
         Returns one response dict per coordinate, in order. Used by the
         background refresh, which can afford a longer timeout than a user.
+        nbm: per coordinate, whether to take snowfall from NBM (one more request).
         """
         params = {
             "latitude":       ",".join(f"{lat:.4f}" for lat, _ in coords),
@@ -121,7 +164,41 @@ class SnowClient:
         results = data if isinstance(data, list) else [data]
         if len(results) != len(coords):
             raise ValueError(f"Open-Meteo returned {len(results)} results for {len(coords)} locations")
+        if nbm and any(nbm):
+            picked = [i for i, use in enumerate(nbm) if use]
+            self._apply_nbm([results[i] for i in picked], [coords[i] for i in picked],
+                            past_days, timeout)
         return results
+
+    def _apply_nbm(self, results: list[dict], coords: list[tuple[float, float]],
+                   past_days: int, timeout) -> None:
+        """
+        Overlay NBM snowfall onto these responses, in one request. If NBM
+        fails, the default model's snowfall stays and a warning is logged.
+        """
+        params = {
+            "latitude":       ",".join(f"{lat:.4f}" for lat, _ in coords),
+            "longitude":      ",".join(f"{lon:.4f}" for _, lon in coords),
+            "hourly":         NBM_HOURLY,
+            "daily":          NBM_DAILY,
+            "models":         NBM_MODEL,
+            "past_days":      past_days,
+            "forecast_days":  8,
+            "timezone":       "auto",
+        }
+        try:
+            resp = self._session.get(BASE_URL, params=params, timeout=timeout)
+            resp.raise_for_status()
+            data = resp.json()
+            nbms = data if isinstance(data, list) else [data]
+            if len(nbms) != len(coords):
+                raise ValueError(f"NBM returned {len(nbms)} results for {len(coords)} locations")
+        except Exception as exc:
+            logger.warning("[client] NBM snowfall for %d location(s) failed, default model kept: %s",
+                           len(coords), exc)
+            return
+        for base, n in zip(results, nbms):
+            overlay_snowfall(base, n)
 
     @staticmethod
     def extract_current_index(data: dict) -> int:
