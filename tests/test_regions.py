@@ -34,6 +34,20 @@ def test_new_regions_and_countries_resolve():
     assert names == sorted(names)
 
 
+def test_accented_names_sort_with_their_letter():
+    austria = [e["display"] for e in area_resorts("AT")]
+    assert austria.index("Sölden") < austria.index("St. Anton am Arlberg") < austria.index("Stubai Glacier")
+    france = [e["display"] for e in area_resorts("FR")]
+    assert france.index("Val d'Isère") < france.index("Val Thorens")
+
+
+def test_reply_words_are_not_resorts_or_areas():
+    r = SnowResolver()
+    for text in ("how are you?", "what resorts are open", "no"):
+        assert r.match_known(text) is None
+    assert resolve_area("no") is None
+
+
 def test_new_resorts_resolve_by_name():
     r = SnowResolver()
     assert r.match_known("how's dizin?").name == "Dizin"

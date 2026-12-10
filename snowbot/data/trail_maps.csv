@@ -157,3 +157,48 @@ Oukaïmeden;MR;;https://en.wikipedia.org/wiki/Oukaïmeden
 Shymbulak;KZ;;https://shymbulak.com/
 Yongpyong;KR;;https://www.yongpyong.co.kr/
 Yabuli;CN;;https://en.wikipedia.org/wiki/Yabuli_Ski_Resort
+
+# Europe, added Dec 2026: official websites. Val Thorens, Titlis, Via Lattea (Sestriere) and Baqueira
+# block scripts (Cloudflare and similar) but load in a browser.
+Tignes;FR;;https://www.tignes.net/
+Val Thorens;FR;;https://www.valthorens.com/en/
+Les Arcs;FR;;https://www.lesarcs.com/en/
+La Plagne;FR;;https://www.oxygene.ski/la-plagne-ski-school/la-plagne-contact/
+Alpe d'Huez;FR;;https://www.alpedhuez.com/en/
+Les Deux Alpes;FR;;https://www.les2alpes.com/en/
+Avoriaz;FR;;https://www.avoriaz.com/en/
+Serre Chevalier;FR;;https://www.serre-chevalier.com/en/
+St. Moritz;CH;;https://www.stmoritz.com/en/
+Engelberg-Titlis;CH;;https://www.titlis.ch/en
+Laax;CH;;https://www.laax.com/en
+Saas-Fee;CH;;https://www.saas-fee.ch/en
+Andermatt;CH;;https://www.andermatt-sedrun-disentis.ch/en/
+Crans-Montana;CH;;https://www.crans-montana.ch/en/
+Grindelwald-Wengen;CH;;https://www.jungfrau.ch/en-gb/
+Sölden;AT;;https://www.soelden.com/en/
+Mayrhofen;AT;;https://www.mayrhofen.at/en/
+Saalbach Hinterglemm;AT;;https://www.saalbach.com/en
+Obergurgl-Hochgurgl;AT;;https://www.obergurgl.com/en/
+Schladming;AT;;https://www.planai.at/en/
+Stubai Glacier;AT;;https://www.stubaier-gletscher.com/en/
+Cervinia;IT;;https://www.cervinia.it/en/
+Val Gardena;IT;;https://www.valgardena.it/en/
+Livigno;IT;;https://www.livigno.eu/en
+Sestriere;IT;;https://www.vialattea.it/en/
+Courmayeur;IT;;https://www.courmayeur-montblanc.com/en/
+Garmisch-Partenkirchen;DE;;https://zugspitze.de/en
+Oberstdorf;DE;;https://www.ok-bergbahnen.com/en/
+Hemsedal;NW;;https://www.skistar.com/en/hemsedal/
+Trysil;NW;;https://www.skistar.com/en/trysil/
+Åre;SE;;https://www.skistar.com/en/are/
+Levi;FI;;https://www.levi.fi/en/
+Baqueira-Beret;ES;;https://www.baqueira.es/en
+Sierra Nevada;ES;;https://sierranevada.es/en/
+Jasná;SK;;https://www.jasna.sk/en/
+Zakopane (Kasprowy Wierch);PL;;https://www.pkl.pl/en/kasprowy-wierch.html
+Bansko;BG;;https://www.banskoski.com/en/
+Kranjska Gora;SI;;https://www.kranjska-gora.si/en/
+Špindlerův Mlýn;CZ;;https://www.skiareal.cz/en/
+Poiana Brașov;RO;;https://www.schipoianabrasov.ro/
+Cairngorm Mountain;GB;;https://cairngormmountain.co.uk/
+Glencoe Mountain;GB;;https://www.glencoemountain.co.uk/

@@ -21,7 +21,7 @@ from typing import Optional
 
 from snowbot.channels.notify.bluesky_dm import DM_MAX_CHARS
 from snowbot.content import ContentLibrary
-from snowbot.snow.resolver import REGION_GROUPS, _RESORTS, _RESORTS_BY_REGION, snotel_icon
+from snowbot.snow.resolver import REGION_GROUPS, _RESORTS, _RESORTS_BY_REGION, snotel_icon, sort_name
 
 # ---------------------------------------------------------------------------
 # Trigger keyword sets (checked case-insensitively against stripped DM text)
@@ -89,6 +89,18 @@ STATE_NAMES: dict[str, str] = {
     "FR": "France",
     "IT": "Italy",
     "AD": "Andorra",
+    "BG": "Bulgaria",
+    "CZ": "Czechia",
+    "DE": "Germany",
+    "ES": "Spain",
+    "FI": "Finland",
+    "GB": "Scotland",
+    "NW": "Norway",     # not NO: the bot accepts lowercase codes, and "no" is a reply
+    "PL": "Poland",
+    "RO": "Romania",
+    "SE": "Sweden",
+    "SI": "Slovenia",
+    "SK": "Slovakia",
     # Japan (prefectures)
     "HK": "Hokkaido",
     "AO": "Aomori",
@@ -119,7 +131,7 @@ STATE_NAMES: dict[str, str] = {
 
 # Regions whose resort lists are grouped under state labels, states in
 # alphabetical order and resorts alphabetical within each state
-GROUPED_REGIONS = {"US Midwest", "US Rockies", "Japan", "South America", "Other"}
+GROUPED_REGIONS = {"US Midwest", "US Rockies", "Japan", "Europe", "South America", "Other"}
 
 # Informal names for the regions in REGION_GROUPS (and a few countries, by code)
 REGION_ALIASES: dict[str, str] = {
@@ -142,6 +154,11 @@ REGION_ALIASES: dict[str, str] = {
     "georgia":    "GE",
     "turkey":     "TR",
     "korea":      "KR",
+    "czech republic": "CZ",
+    "uk":         "GB",
+    "scandinavia": "Europe",
+    "dolomites":  "IT",
+    "pyrenees":   "Europe",
 }
 
 
@@ -207,10 +224,10 @@ def area_resorts(key: Optional[str]) -> list[dict]:
         return []
     if key in GROUPED_REGIONS:
         return sorted(_RESORTS_BY_REGION.get(key, []),
-                      key=lambda e: (STATE_NAMES.get(e["state"], e["state"]), e["display"]))
+                      key=lambda e: (sort_name(STATE_NAMES.get(e["state"], e["state"])), sort_name(e["display"])))
     if key in _RESORTS_BY_REGION:
         return _RESORTS_BY_REGION[key]
-    return sorted((e for e in _RESORTS if e["state"] == key), key=lambda e: e["display"])
+    return sorted((e for e in _RESORTS if e["state"] == key), key=lambda e: sort_name(e["display"]))
 
 
 def area_label(key: str) -> str:
