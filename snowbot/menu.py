@@ -89,20 +89,39 @@ STATE_NAMES: dict[str, str] = {
     "FR": "France",
     "IT": "Italy",
     "AD": "Andorra",
-    # Japan
+    # Japan (prefectures)
     "HK": "Hokkaido",
+    "AO": "Aomori",
+    "IW": "Iwate",
+    "YM": "Yamagata",
+    "FK": "Fukushima",
+    "GM": "Gunma",
     "NG": "Nagano",
     "NI": "Niigata",
-    # New Zealand
+    # New Zealand, Australia
     "NZ": "New Zealand",
+    "AU": "Australia",
+    # South America
+    "AR": "Argentina",
+    "CL": "Chile",
+    # Other (codes are ISO country codes, except Morocco: MA would be Massachusetts)
+    "CN": "China",
+    "GE": "Georgia (country)",
+    "IN": "India",
+    "IR": "Iran",
+    "KZ": "Kazakhstan",
+    "KR": "South Korea",
+    "LB": "Lebanon",
+    "MR": "Morocco",
+    "TR": "Türkiye",
 }
 
 
 # Regions whose resort lists are grouped under state labels, states in
 # alphabetical order and resorts alphabetical within each state
-GROUPED_REGIONS = {"US Midwest", "US Rockies"}
+GROUPED_REGIONS = {"US Midwest", "US Rockies", "Japan", "South America", "Other"}
 
-# Informal names for the regions in REGION_GROUPS
+# Informal names for the regions in REGION_GROUPS (and a few countries, by code)
 REGION_ALIASES: dict[str, str] = {
     "rockies":    "US Rockies",
     "us west":    "US West Coast",
@@ -115,6 +134,14 @@ REGION_ALIASES: dict[str, str] = {
     "great lakes": "US Midwest",
     "canada":     "Canadian Rockies",
     "alps":       "Europe",
+    "andes":      "South America",
+    "aus":        "Australia",
+    "tohoku":     "Japan",
+    "middle east": "Other",
+    # Countries whose everyday name differs from the one shown
+    "georgia":    "GE",
+    "turkey":     "TR",
+    "korea":      "KR",
 }
 
 
@@ -223,6 +250,15 @@ def parse_map_request(text: str) -> Optional[str]:
     return m.group("rest").strip() if m else None
 
 
+def _is_wiki(url: str) -> bool:
+    """A Wikipedia page stands in for resorts without a working official site."""
+    return "wikipedia.org/" in url
+
+
+def _site_line(site: str) -> str:
+    return f"📖 About: {site}" if _is_wiki(site) else f"🌐 Resort site: {site}"
+
+
 def format_trail_map(tm, name: str) -> str:
     """DM reply for a trail-map request."""
     if tm and tm.url:
@@ -230,7 +266,8 @@ def format_trail_map(tm, name: str) -> str:
     if tm and tm.site:
         return (f"🗺️ {name}\n"
                 f"No trail-map link yet.\n"
-                f"Try the resort's website:\n{tm.site}")
+                + ("Try its Wikipedia page:" if _is_wiki(tm.site) else "Try the resort's website:")
+                + f"\n{tm.site}")
     return f"Sorry, no trail map for {name} yet."
 
 
@@ -242,7 +279,7 @@ def snow_report_line(url: Optional[str], tm) -> str:
     if url:
         return f"📊 Resort snow report: {url}"
     if tm and tm.url and tm.site:
-        return f"🌐 Resort site: {tm.site}"
+        return _site_line(tm.site)
     return ""
 
 
@@ -260,7 +297,7 @@ def trail_map_line(tm) -> str:
     if tm and tm.url:
         return f"🗺️ Trail map: {tm.url}"
     if tm and tm.site:
-        return f"🌐 Resort site: {tm.site}"
+        return _site_line(tm.site)
     return ""
 
 

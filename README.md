@@ -1,6 +1,6 @@
 # Snowbot ❄️
 
-An experimental Bluesky bot that answers "how's the snow?" for 110 ski resorts across the US, Canada, Europe, Japan, and New Zealand. Send it a DM with a resort name, or browse resorts by region from a numbered menu. It runs on a Raspberry Pi, so replies can take a little while.
+An experimental Bluesky bot that answers "how's the snow?" for 153 ski resorts across the US, Canada, Europe, Japan, New Zealand, Australia, South America, and beyond (Iran, India, Türkiye, Lebanon, Georgia, Morocco, Kazakhstan, Korea, China). Send it a DM with a resort name, or browse resorts by region from a numbered menu. It runs on a Raspberry Pi, so replies can take a little while.
 
 **Try it:** [@snowbot.bsky.social](https://bsky.app/profile/snowbot.bsky.social)
 
@@ -38,7 +38,7 @@ Post `@snowbot.bsky.social Mammoth` and the bot replies under your post with a o
 
 Every morning at 8:15 Mountain time the bot posts a summary of the resorts that publish their own numbers (Copper, Eldora, Snowbird, Mt. Bachelor): new snow and base depth from each resort's morning report, and lifts and trails open or scheduled to open that day. The numbers are drawn as a table image (Pillow, with DejaVu Sans bundled in `snowbot/data/fonts`) and repeated in its alt text. The image thanks the resorts, because most resorts don't publish their numbers; the post text is just a headline. It's posted by `scripts/post_resort_summary.py` from cron (`--dry-run` prints the text and saves the image to `logs/resort_summary.png` instead), and skips the day when no resort has a recent report. The lift and trail counts come from the JSON behind each resort's own lift & trail page, which isn't an official feed, so a resort's line drops them if that changes.
 
-At 6:00 AM Mountain it also posts the resorts with significant snow in the forecast: every resort in the list whose model forecast adds up to 6" or more over the next three days (tomorrow on), biggest first, as a table image (snow per day and a 3-day total, up to 12 resorts) with every resort in its alt text. Only resorts in their ski season are listed: Northern Hemisphere mid-October to mid-June, Southern (New Zealand) June to October. It reads the forecasts the bot already caches each hour, so it makes no weather requests of its own, and it posts nothing when no resort reaches 6". That's `scripts/post_forecast_summary.py` (`--dry-run`, `--days`, `--min-inches`).
+At 6:00 AM Mountain it also posts the resorts with significant snow in the forecast: every resort in the list whose model forecast adds up to 6" or more over the next three days (tomorrow on), biggest first, as a table image (snow per day and a 3-day total, up to 12 resorts) with every resort in its alt text. Only resorts in their ski season are listed: Northern Hemisphere mid-October to mid-June, Southern (New Zealand, Australia, South America) June to October. It reads the forecasts the bot already caches each hour, so it makes no weather requests of its own, and it posts nothing when no resort reaches 6". That's `scripts/post_forecast_summary.py` (`--dry-run`, `--days`, `--min-inches`).
 
 ### What's public and what's private
 
@@ -80,7 +80,7 @@ There are two kinds of snow numbers in a report, and they come from very differe
 | Japan | JMA MSM | about 5 km |
 | France & the Western Alps | Météo-France AROME / ARPEGE | about 1.5 km |
 | Central Europe | DWD ICON-EU / ICON-D2 | about 2–7 km |
-| Elsewhere (e.g. New Zealand) | global models only | about 9–25 km |
+| Elsewhere (e.g. New Zealand, Chile, Iran) | global models only | about 9–25 km |
 
 - **Snow depth** is the model's estimate of snow on the ground, averaged over a whole grid cell. A 3–25 km cell blends valleys, slopes, and peaks, so in the mountains it is often far from what a resort reports. It also knows nothing about snowmaking, grooming, or skier traffic, so it usually reads low early in the season, when resorts open on man-made snow.
 - **New snow (24/48/72h)** adds up the model's hourly snowfall. "Past" values come from the model's most recent runs (archived forecasts), not from observations.

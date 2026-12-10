@@ -94,7 +94,7 @@ def build_forecast_alt(picked: list[ResortForecast], today: date, days: int = DE
 
 # Ski seasons, as (month, day) start and end, generous at both ends so early
 # openers (October in Colorado) and late closers (June at Mammoth) still count.
-# Southern Hemisphere resorts (New Zealand) run roughly June to October.
+# Southern Hemisphere resorts (New Zealand, Australia, South America) run roughly June to October.
 NORTH_SEASON = ((10, 15), (6, 15))     # Oct 15 – Jun 15, across the new year
 SOUTH_SEASON = ((6, 1), (10, 31))      # Jun 1 – Oct 31
 

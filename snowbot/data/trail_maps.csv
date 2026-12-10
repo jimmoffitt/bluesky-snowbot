@@ -111,3 +111,49 @@ Mt. Hutt;NZ;https://www.mthutt.co.nz/mountain-info;https://www.mthutt.co.nz/
 Cardrona Alpine Resort;NZ;https://www.cardrona.com/winter/mountain/maps/;https://www.cardrona.com/
 Treble Cone;NZ;https://www.treblecone.com/mountain/trail-maps/;https://www.treblecone.com/
 Ohau Snow Fields;NZ;https://www.ohau.co.nz/ohau-snow-fields/snow;https://www.ohau.co.nz/ohau-snow-fields/snow
+
+# Added Dec 2026 (Japan, South America, Australia, Other): websites checked to load; no direct trail-map links yet.
+# Where a resort has no working official site (or its old domain was taken over), the link is its Wikipedia page.
+Sapporo Teine;HK;;https://sapporo-teine.com/snow/
+Sapporo Kokusai;HK;;https://www.sapporo-kokusai.jp/
+Hoshino Resorts Tomamu;HK;;https://www.snowtomamu.jp/winter/
+Asahidake;HK;;https://wakasaresort.com/asahidakeropeway/
+Zao Onsen;YM;;https://zao-ski.or.jp/
+Hakkoda;AO;;https://www.hakkoda-ropeway.jp/
+Appi Kogen;IW;;https://www.appi.co.jp/
+Geto Kogen;IW;;https://www.getokogen.com/
+Nekoma Mountain (Alts Bandai);FK;;https://www.nekoma.co.jp/
+Myoko Akakura Onsen;NI;;https://akakura-ski.com/
+Lotte Arai;NI;;https://www.lottehotel.com/arai-resort/en
+GALA Yuzawa;NI;;https://gala.co.jp/winter/
+Hakuba Cortina;NG;;https://www.hgp.co.jp/cortina/
+Madarao Kogen;NG;;https://www.madarao.jp/
+Tenjindaira (Minakami);GM;;https://tanigawadake-joch.com/
+Valle Nevado;CL;;https://www.vallenevado.com/
+La Parva;CL;;https://www.laparva.cl/
+El Colorado;CL;;https://www.elcolorado.cl/
+Portillo;CL;;https://www.skiportillo.com/
+Nevados de Chillán;CL;;https://www.nevadosdechillan.com/
+Corralco;CL;;https://www.corralco.com/
+Cerro Catedral;AR;;https://www.catedralaltapatagonia.com/
+Las Leñas;AR;;https://laslenas.com/
+Chapelco;AR;;https://en.wikipedia.org/wiki/Chapelco
+Cerro Castor;AR;;https://www.cerrocastor.com/
+Perisher;AU;;https://www.perisher.com.au/
+Thredbo;AU;;https://www.thredbo.com.au/
+Falls Creek;AU;;https://www.fallscreek.com.au/
+Mt Buller;AU;;https://www.mtbuller.com.au/
+Mt Hotham;AU;;https://www.mthotham.com.au/
+Dizin;IR;;https://en.wikipedia.org/wiki/Dizin
+Shemshak;IR;;https://en.wikipedia.org/wiki/Shemshak
+Tochal;IR;;https://tochal.org/
+Gulmarg;IN;;https://en.wikipedia.org/wiki/Gulmarg
+Palandöken;TR;;https://en.wikipedia.org/wiki/Palandöken_Mountain
+Uludağ;TR;;https://en.wikipedia.org/wiki/Uludağ
+Mzaar Kfardebian;LB;;https://www.mzaarskiresort.com/
+The Cedars;LB;;https://en.wikipedia.org/wiki/Cedars_Ski_Resort
+Gudauri;GE;;https://gudauri.com/
+Oukaïmeden;MR;;https://en.wikipedia.org/wiki/Oukaïmeden
+Shymbulak;KZ;;https://shymbulak.com/
+Yongpyong;KR;;https://www.yongpyong.co.kr/
+Yabuli;CN;;https://en.wikipedia.org/wiki/Yabuli_Ski_Resort

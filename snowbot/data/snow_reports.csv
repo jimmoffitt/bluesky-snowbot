@@ -112,3 +112,48 @@ Mt. Hutt;NZ;https://www.mthutt.co.nz/weather-report
 Cardrona Alpine Resort;NZ;https://cardrona-treblecone.com/snow-report
 Treble Cone;NZ;https://cardrona-treblecone.com/snow-report
 Ohau Snow Fields;NZ;https://www.ohau.co.nz/snow-report/ohau-snow-report
+
+# Added Dec 2026: no snow-report pages yet (the bot links the website from trail_maps.csv)
+Sapporo Teine;HK;
+Sapporo Kokusai;HK;
+Hoshino Resorts Tomamu;HK;
+Asahidake;HK;
+Zao Onsen;YM;
+Hakkoda;AO;
+Appi Kogen;IW;
+Geto Kogen;IW;
+Nekoma Mountain (Alts Bandai);FK;
+Myoko Akakura Onsen;NI;
+Lotte Arai;NI;
+GALA Yuzawa;NI;
+Hakuba Cortina;NG;
+Madarao Kogen;NG;
+Tenjindaira (Minakami);GM;
+Valle Nevado;CL;
+La Parva;CL;
+El Colorado;CL;
+Portillo;CL;
+Nevados de Chillán;CL;
+Corralco;CL;
+Cerro Catedral;AR;
+Las Leñas;AR;
+Chapelco;AR;
+Cerro Castor;AR;
+Perisher;AU;
+Thredbo;AU;
+Falls Creek;AU;
+Mt Buller;AU;
+Mt Hotham;AU;
+Dizin;IR;
+Shemshak;IR;
+Tochal;IR;
+Gulmarg;IN;
+Palandöken;TR;
+Uludağ;TR;
+Mzaar Kfardebian;LB;
+The Cedars;LB;
+Gudauri;GE;
+Oukaïmeden;MR;
+Shymbulak;KZ;
+Yongpyong;KR;
+Yabuli;CN;
